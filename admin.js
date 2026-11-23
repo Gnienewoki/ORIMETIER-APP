@@ -168,7 +168,7 @@ function espRenderAdminDashboard(sub){
     subHtml = `
       <div class="esp-card" style="margin-bottom:18px;">
         <div class="esp-title" style="font-size:16px;">${icon('target')}${editing ? 'Modifier le lien' : 'Ajouter un lien de formation'}</div>
-        <p class="esp-sub">L'audience détermine dans quel onglet de la page "Formations" le lien apparaît.</p>
+        <p class="esp-sub">L'audience détermine dans quel onglet de la page "Formation et auto-emploi" le lien apparaît.</p>
         <div class="esp-field-row">
           <div class="esp-field"><label>Titre</label><input type="text" id="esp-lf-titre" value="${escapeHtml(editing ? editing.titre : '')}"></div>
           <div class="esp-field"><label>Audience</label>
@@ -333,7 +333,7 @@ function espRenderAdminDashboard(sub){
       <button class="esp-subtab-btn ${sub==='etablissements'?'active':''}" onclick="espRenderAdminDashboard('etablissements')">Établissements${enAttente ? ' ('+enAttente+')' : ''}</button>
       <button class="esp-subtab-btn ${sub==='inspecteurs'?'active':''}" onclick="_espAdminInspContacts = null; espRenderAdminDashboard('inspecteurs')">Comptes inspecteurs</button>
       <button class="esp-subtab-btn ${sub==='chat'?'active':''}" onclick="espRenderAdminDashboard('chat')">${icon('message-circle')}Chat & Actualités${(db.messages||[]).length ? ' ('+db.messages.length+')' : ''}</button>
-      <button class="esp-subtab-btn ${sub==='liens-formation'?'active':''}" onclick="espRenderAdminDashboard('liens-formation')">${icon('target')}Liens de formation</button>
+      <button class="esp-subtab-btn ${sub==='liens-formation'?'active':''}" onclick="espRenderAdminDashboard('liens-formation')">${icon('target')}Formation et auto-emploi</button>
       <button class="esp-subtab-btn ${sub==='annonce'?'active':''}" onclick="espRenderAdminDashboard('annonce')">${icon('megaphone')}Annonces${(db.annonces||[]).length ? ' ('+db.annonces.length+'/5)' : ''}</button>
       <button class="esp-subtab-btn ${sub==='statistiques'?'active':''}" onclick="espRenderAdminDashboard('statistiques')">${icon('bar-chart-3')}Statistiques</button>
       <button class="esp-subtab-btn ${sub==='comptes-admin'?'active':''}" onclick="_espAdminComptes = null; espRenderAdminDashboard('comptes-admin')">${icon('user-cog')}Comptes admin</button>
@@ -680,7 +680,7 @@ let _espAdminLiensFormationLoading = false;
 let _espLienFormationEditId = null;
 
 function espLienAudienceLabel(audience){
-  return { inspecteur: 'Inspecteur', eleve: 'Élève', etudiant: 'Étudiant', tous: 'Tous' }[audience] || audience;
+  return { inspecteur: 'Inspecteur', eleve: "Création d'entreprise", etudiant: "Gestion d'entreprise", tous: 'Tous' }[audience] || audience;
 }
 
 // Récupère la liste à jour et remplace le cache d'un coup (jamais mis à null avant le
@@ -925,7 +925,7 @@ function espVisitePageLabel(page, jour, bascule){
     'general.html': 'Enseignement Général',
     'superieur.html': 'Enseignement supérieur',
     'concours.html': 'Concours et Écoles de formation initiale',
-    'liens-formation.html': 'Formations',
+    'liens-formation.html': 'Formation et auto-emploi',
     'eleves.html': 'Élèves inscrits',
     'espaces.html': 'Espaces',
   }[page] || page;
