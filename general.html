@@ -105,6 +105,7 @@
     <div class="tab-nav" id="general-subtabs" style="margin-bottom:18px;">
       <button class="tab-btn active" id="general-subtab-btn-public" onclick="espShowGeneralSubTab('public')"><i data-lucide="school"></i><span>Enseignement général public</span></button>
       <button class="tab-btn" id="general-subtab-btn-prive" onclick="espShowGeneralSubTab('prive')"><i data-lucide="building-2"></i><span>Enseignement général privé</span></button>
+      <button class="tab-btn" id="general-subtab-btn-excellence" onclick="espShowGeneralSubTab('excellence')"><i data-lucide="award"></i><span>Écoles d'excellence</span></button>
     </div>
 
     <div id="general-tab-public">
@@ -166,6 +167,16 @@
       </div>
       <div id="general-prive-empty-msg" hidden></div>
     </div>
+
+    <div id="general-tab-excellence" style="display:none;">
+      <p class="sub" style="margin-top:-8px">Lycées publics d'excellence et leurs conditions d'admission. Touchez le nom d'un lycée pour voir sa fiche.</p>
+      <div class="card" id="general-excellence-communes"></div>
+      <div class="meta">
+        <span class="count" id="general-excellence-count"></span>
+      </div>
+      <div id="general-excellence-results"></div>
+      <div id="general-excellence-empty-msg" hidden></div>
+    </div>
   </div>
 
 </div>
@@ -194,6 +205,7 @@
 <script src="inspecteur.js"></script>
 <script src="etablissement.js"></script>
 <script src="modal.js"></script>
+<script src="data-excellence.js"></script>
 <script src="general.js"></script>
 <script src="bootstrap.js"></script>
 </body>

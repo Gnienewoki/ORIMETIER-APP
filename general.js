@@ -103,17 +103,87 @@ function resetGeneralFilters(secteur){
   renderGeneralTable(secteur);
 }
 
-// ---------------- Sous-onglets Public / Privé ----------------
+// ---------------- Onglet « Écoles d'excellence » ----------------
+// Nom, ville et quartier : fiches de la table etablissements (recherche par id, cache
+// espDB) ; conditions d'admission : data-excellence.js. Aucun contact affiché.
+function espExcellenceListeHtml(items){
+  return '<ul style="margin:4px 0 0;padding-left:20px;">' + items.map(t => `<li>${escapeHtml(t)}</li>`).join('') + '</ul>';
+}
+
+function renderGeneralExcellence(){
+  const communesEl = document.getElementById('general-excellence-communes');
+  const container = document.getElementById('general-excellence-results');
+  const countEl = document.getElementById('general-excellence-count');
+  const emptyEl = document.getElementById('general-excellence-empty-msg');
+  if(!container || typeof EXCELLENCE_LYCEES === 'undefined') return;
+
+  if(communesEl){
+    communesEl.innerHTML =
+      `<h3>Conditions communes aux cinq lycées</h3>` +
+      espExcellenceListeHtml(EXCELLENCE_COMMUNES.criteres) +
+      `<p style="margin:8px 0 0;"><b>${escapeHtml(EXCELLENCE_COMMUNES.cumulatif)}</b></p>` +
+      `<p class="note" style="margin:6px 0 0;">Référence : ${escapeHtml(EXCELLENCE_COMMUNES.reference)}.</p>`;
+  }
+
+  const etabs = espDB().etablissements || [];
+  const frag = document.createDocumentFragment();
+  let n = 0;
+  EXCELLENCE_LYCEES.forEach(l => {
+    const e = etabs.find(x => x.id === l.id);
+    if(!e){ console.warn('[excellence] établissement introuvable dans etablissements :', l.id); return; }
+    n++;
+    const localisation = [e.ville, e.quartier].filter(Boolean).join(' · ') || '—';
+    const publicLabel = l.public === 'filles' ? 'Filles uniquement' : 'Mixte (filles et garçons)';
+    let conditions = '';
+    if(l.conditions) conditions += espExcellenceListeHtml(l.conditions);
+    (l.groupes || []).forEach(g => {
+      conditions += `<div style="margin-top:6px;"><b>${escapeHtml(g.titre)}</b>${espExcellenceListeHtml(g.conditions)}</div>`;
+    });
+    if(l.series) conditions += `<div style="margin-top:6px;">${espExcellenceListeHtml(l.series)}</div>`;
+    if(l.note) conditions += `<p style="margin:6px 0 0;">${escapeHtml(l.note)}</p>`;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      `<h3>${espEtabNomCellHtml(e)}</h3>` +
+      `<div class="meta-row">` +
+        `<div class="meta-item"><b>Ville</b>${escapeHtml(localisation)}</div>` +
+        `<div class="meta-item"><b>Public visé</b>${escapeHtml(publicLabel)}</div>` +
+      `</div>` +
+      `<div class="criteres"><b>Conditions d'admission :</b>${conditions}</div>`;
+    frag.appendChild(card);
+  });
+  container.innerHTML = '';
+  container.appendChild(frag);
+  if(countEl) countEl.textContent = n + ' lycée' + (n>1?'s':'');
+
+  if(n === 0){
+    espRenderEmptyState(emptyEl, {
+      icon: 'award',
+      title: 'Rien pour le moment',
+      text: "Les écoles d'excellence ne sont pas disponibles pour le moment.",
+    });
+  } else {
+    espHideEmptyState(emptyEl);
+  }
+}
+
+// ---------------- Sous-onglets Public / Privé / Écoles d'excellence ----------------
 function espShowGeneralSubTab(tab){
   const pub = document.getElementById('general-tab-public');
   const priv = document.getElementById('general-tab-prive');
+  const exc = document.getElementById('general-tab-excellence');
   const btnPub = document.getElementById('general-subtab-btn-public');
   const btnPriv = document.getElementById('general-subtab-btn-prive');
+  const btnExc = document.getElementById('general-subtab-btn-excellence');
   if(!pub || !priv) return;
   pub.style.display = tab === 'public' ? '' : 'none';
   priv.style.display = tab === 'prive' ? '' : 'none';
+  if(exc) exc.style.display = tab === 'excellence' ? '' : 'none';
   if(btnPub) btnPub.classList.toggle('active', tab === 'public');
   if(btnPriv) btnPriv.classList.toggle('active', tab === 'prive');
+  if(btnExc) btnExc.classList.toggle('active', tab === 'excellence');
+  if(tab === 'excellence'){ renderGeneralExcellence(); return; }
   renderGeneralTable(tab === 'prive' ? 'prive' : 'public');
 }
 
