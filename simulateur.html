@@ -111,6 +111,8 @@ table{border-collapse:collapse;width:100%}
 details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
 pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-height:420px;overflow:auto}
 .err{color:var(--no);font-weight:600}
+.voir-detail{display:inline-flex;gap:10px;align-items:center;margin:6px 0 12px;padding:8px 14px;border:2px solid var(--or);border-radius:999px;background:#fff3e8;color:#5a2a05;font-weight:700;font-size:15px;cursor:pointer}
+.voir-detail input{width:20px;height:20px;min-height:0;accent-color:var(--vert);margin:0}
 .s-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);background:#fff;border-bottom:1px solid var(--line)}
 .s-top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-height:44px}
 .s-top .nm{font-weight:800;font-size:22px;letter-spacing:.04em;color:var(--vert)}
@@ -356,7 +358,7 @@ function bornerNote(x) {
   return dec === null ? ent : ent + ',' + dec;
 }
 document.addEventListener('input', ev => { const el = ev.target; if (el.classList && el.classList.contains('note')) { const b = bornerNote(el.value); if (b !== el.value) el.value = b; } }, true);
-const etatEtab = { ouvert: null, payant: false, actif: false }; // Étape 1 : mode gratuit seulement, payant n'est jamais mis à true sur cette page.
+const etatEtab = { ouvert: null, payant: false, actif: false }; // Provisoire : la case « Voir le détail » met payant à true, en attendant le paiement.
 function etabHtml(P) {
   etatEtab.actif = !!P; // 18 déc. : sans bloc par établissement (BT), la fiche grandes écoles montre ses écoles
   if (!P) return '';
@@ -372,6 +374,7 @@ function etabHtml(P) {
   }).join('');
   const prives = P.prives.recommandes.length ? '' : `<p class="why">${esc(P.prives.note)}</p>`;
   return `<div class="syn"><h2 class="t">Tes options par établissement</h2>
+<label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 <p class="hint">Universités publiques</p>${groupe('Université publique')}
 <p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}
 <p class="hint">Établissements privés recommandés${pay ? '' : ' (payant)'}</p>${prives}</div>`;
@@ -483,6 +486,7 @@ function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et
     return `<p class="why" style="margin:4px 0 0">Tu es éligible à <b>${n} ${mot}</b>. Le détail est dans le diagnostic complet (payant).</p>${note}`;
   };
   return `<div class="syn"><h2 class="t">Tes options</h2>
+<label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 ${T.length ? `<table class="tab"><thead><tr><th>Options</th><th>Conditions</th></tr></thead><tbody>${T.map(l => `<tr><td><b>${esc(l.option)}</b>${det(l)}</td><td>${esc(l.conditions)}${l.demarche ? `<p class="why" style="margin:4px 0 0">${esc(l.demarche)}</p>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="why">Aucune option ouverte avec les informations données.</p>'}</div>`;
 }
 function calculer() {
@@ -562,6 +566,7 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
   moteur = window.OrimetierMoteur.createEngine(data);
   FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
   $('famCases').addEventListener('click', actionFamille);
+  $('out').addEventListener('change', ev => { if (ev.target.id === 'modePayant') { etatEtab.payant = ev.target.checked; calculer(); } }); // provisoire, en attendant le paiement
   $('out').addEventListener('click', ev => { const b = ev.target.closest('[data-etab]'); if (!b) return; etatEtab.ouvert = etatEtab.ouvert === b.dataset.etab ? null : b.dataset.etab; calculer(); });
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('orimetier-simulateur-v1') || 'null'); } catch (_) {}
