@@ -416,6 +416,22 @@ async function initSuperieur(){
   espBindSearchField(document.getElementById('f-univ-public-nom'), () => renderSuperieurEtabTable('univ-public', 'universite', 'public'));
   renderSuperieurEtabTable('univ-public', 'universite', 'public');
 
+  // ---- Panels 4 et 5 : Universités privées / Grandes écoles privées ----
+  // Branchés AVANT le chargement des tables publiques ci-dessous : ces onglets lisent la table
+  // etablissements (déjà chargée), leurs filtres ne doivent pas attendre ni dépendre de ce chargement.
+  const renderUnivPriveDebounced = espDebounce(() => renderSuperieurPriveTable('universite'), 180);
+  const renderEcolePriveDebounced = espDebounce(() => renderSuperieurPriveTable('grande_ecole'), 180);
+  ['f-univ-prive-ville','f-univ-prive-filiere'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', renderUnivPriveDebounced);
+  });
+  ['f-ecole-prive-ville','f-ecole-prive-filiere'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', renderEcolePriveDebounced);
+  });
+  espBindSearchField(document.getElementById('f-univ-prive-nom'), () => renderSuperieurPriveTable('universite'));
+  espBindSearchField(document.getElementById('f-ecole-prive-nom'), () => renderSuperieurPriveTable('grande_ecole'));
+
   // ---- Chargement des données publiques (Supabase) ----
   // universites/universite_filieres restent la seule source des conditions d'admission
   // (bac, âge, critères) : panel 3 et liens filière -> conditions (espOuvrirFiliereCriteres).
@@ -484,19 +500,6 @@ async function initSuperieur(){
   // Accès du lien filière -> conditions (espOuvrirFiliereCriteres) au sélecteur de ce panel.
   _esFiliereUI = { select: selectFiliere, search: searchFiliere, populate: populateFiliereSelect };
 
-  // ---- Panels 4 et 5 : Universités privées / Grandes écoles privées ----
-  const renderUnivPriveDebounced = espDebounce(() => renderSuperieurPriveTable('universite'), 180);
-  const renderEcolePriveDebounced = espDebounce(() => renderSuperieurPriveTable('grande_ecole'), 180);
-  ['f-univ-prive-ville','f-univ-prive-filiere'].forEach(id => {
-    const el = document.getElementById(id);
-    if(el) el.addEventListener('input', renderUnivPriveDebounced);
-  });
-  ['f-ecole-prive-ville','f-ecole-prive-filiere'].forEach(id => {
-    const el = document.getElementById(id);
-    if(el) el.addEventListener('input', renderEcolePriveDebounced);
-  });
-  espBindSearchField(document.getElementById('f-univ-prive-nom'), () => renderSuperieurPriveTable('universite'));
-  espBindSearchField(document.getElementById('f-ecole-prive-nom'), () => renderSuperieurPriveTable('grande_ecole'));
 }
 
 function resetSuperieurPriveFilters(sousCategorie){
@@ -537,18 +540,83 @@ function renderSuperieurPriveTable(sousCategorie){
   renderSuperieurEtabTable(prefix, sousCategorie, 'prive');
 }
 
+// Affichage par lots : un onglet peut compter plusieurs milliers de lignes (une par filière ;
+// 5 597 pour les grandes écoles privées le 23/12/2026). Tout insérer d'un coup bloquait l'écran
+// plusieurs secondes sur téléphone, à chaque clic sur l'onglet et à chaque lettre tapée.
+// On affiche ES_ETAB_LOT lignes, puis le bouton « Afficher plus » ajoute le lot suivant.
+// Le compteur « N résultats » reste le total. Les listes d'aide à la saisie (ville, filière,
+// nom) ne sont reconstruites que si les fiches changent, pas à chaque frappe ni à chaque clic.
+const ES_ETAB_LOT = 50;
+const _esEtabEtat = {}; // par prefix : { src, nb, lignes, affichees }
+
+function espEtabLigneHtml(r){
+  return `<td data-label="Établissement">${r.nom}</td>` +
+    `<td data-label="Ville">${escapeHtml(r.ville||'—')}</td>` +
+    `<td data-label="Filière">${r.filiereHtml !== undefined ? r.filiereHtml : escapeHtml(r.filiere)}</td>` +
+    `<td data-label="Contact">${r.contact}</td>`;
+}
+
+// Ajoute à l'écran les lignes suivantes (jusqu'à ES_ETAB_LOT de plus) et met à jour le bouton.
+function espEtabAfficherLot(prefix){
+  const etat = _esEtabEtat[prefix];
+  const tbody = document.getElementById(prefix + '-results');
+  if(!etat || !tbody) return;
+  const fin = Math.min(etat.lignes.length, etat.affichees + ES_ETAB_LOT);
+  const frag = document.createDocumentFragment();
+  for(let i = etat.affichees; i < fin; i++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = espEtabLigneHtml(etat.lignes[i]);
+    frag.appendChild(tr);
+  }
+  tbody.appendChild(frag);
+  etat.affichees = fin;
+  espEtabMajBoutonPlus(prefix);
+}
+
+function espEtabMajBoutonPlus(prefix){
+  const etat = _esEtabEtat[prefix];
+  const tbody = document.getElementById(prefix + '-results');
+  const wrap = tbody ? tbody.closest('.table-wrap') : null;
+  if(!etat || !wrap) return;
+  let btn = document.getElementById(prefix + '-plus');
+  const reste = etat.lignes.length - etat.affichees;
+  if(reste <= 0){
+    if(btn) btn.hidden = true;
+    return;
+  }
+  if(!btn){
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = prefix + '-plus';
+    btn.className = 'esp-btn es-afficher-plus';
+    btn.style.cssText = 'display:flex;margin:12px auto 0;';
+    btn.addEventListener('click', () => espEtabAfficherLot(prefix));
+    wrap.insertAdjacentElement('afterend', btn);
+  }
+  const lot = Math.min(ES_ETAB_LOT, reste);
+  btn.textContent = `Afficher ${lot} de plus (${reste} restant${reste > 1 ? 's' : ''})`;
+  btn.hidden = false;
+}
+
 function renderSuperieurEtabTable(prefix, sousCategorie, secteur){
   const tbody = document.getElementById(prefix + '-results');
   const countEl = document.getElementById(prefix + '-count');
   const emptyEl = document.getElementById(prefix + '-empty-msg');
   if(!tbody) return;
 
+  const src = espDB().etablissements;
+  const etat = _esEtabEtat[prefix] || (_esEtabEtat[prefix] = { src: null, nb: -1, lignes: [], affichees: 0 });
   const allForSector = espEtabSuperieur(sousCategorie, secteur);
-  espFillSupDatalist('dl-' + prefix + '-ville', allForSector.map(e => e.ville));
-  const allFilieres = [];
-  allForSector.forEach(e => (e.filieresProposees||[]).forEach(f => allFilieres.push(f.nom)));
-  espFillSupDatalist('dl-' + prefix + '-filiere', allFilieres);
-  espFillDatalist('dl-' + prefix + '-nom', allForSector.map(e => e.nom));
+  if(etat.src !== src || etat.nb !== allForSector.length){
+    etat.src = src;
+    etat.nb = allForSector.length;
+    // Aides à la saisie : seulement quand les fiches changent (pas à chaque frappe ni à chaque clic).
+    espFillSupDatalist('dl-' + prefix + '-ville', allForSector.map(e => e.ville));
+    const allFilieres = [];
+    allForSector.forEach(e => (e.filieresProposees||[]).forEach(f => allFilieres.push(f.nom)));
+    espFillSupDatalist('dl-' + prefix + '-filiere', allFilieres);
+    espFillDatalist('dl-' + prefix + '-nom', allForSector.map(e => e.nom));
+  }
 
   const villeInput = document.getElementById('f-' + prefix + '-ville');
   const filiereInput = document.getElementById('f-' + prefix + '-filiere');
@@ -565,15 +633,15 @@ function renderSuperieurEtabTable(prefix, sousCategorie, secteur){
     return villeOk && filiereOk && nomOk;
   });
 
+  // Les lignes sont préparées sans toucher à l'écran (rapide) ; seules les ES_ETAB_LOT
+  // premières sont insérées, le HTML des cellules est construit au moment de l'affichage.
   const rows = [];
   etabs.forEach(e => {
-    const contact = espEtabContactCellHtml(e);
-    const nom = espEtabNomCellHtml(e);
     const filieres = e.filieresProposees || [];
     // Universités publiques MESRS : intitulé cliquable vers les conditions d'admission.
     const lien = secteur === 'public' && window.espFiliereLienPossible(e);
     if(!filieres.length){
-      rows.push({ nom, ville: e.ville, filiere: '—', contact });
+      rows.push({ e, filiere: '—' });
     } else {
       filieres.forEach(f => {
         if(!nFiliere || normalize(f.nom||'').includes(nFiliere)){
@@ -582,24 +650,23 @@ function renderSuperieurEtabTable(prefix, sousCategorie, secteur){
           const filiereHtml = (lien && nomF)
             ? `<button type="button" class="es-filiere-lien" data-etab="${escapeHtml(e.id)}" data-filiere="${escapeHtml(nomF)}" onclick="espOuvrirFiliereDepuisBouton(this)" title="Voir la série du bac, l'âge et les moyennes">${escapeHtml(filiere)}</button>`
             : escapeHtml(filiere);
-          rows.push({ nom, ville: e.ville, filiereHtml, contact });
+          rows.push({ e, filiereHtml });
         }
       });
     }
   });
+  // Nom, ville et contact calculés paresseusement, une seule fois par ligne affichée.
+  etat.lignes = rows.map(r => ({
+    get nom(){ return this._nom || (this._nom = espEtabNomCellHtml(r.e)); },
+    get contact(){ return this._contact || (this._contact = espEtabContactCellHtml(r.e)); },
+    ville: r.e.ville,
+    filiere: r.filiere,
+    filiereHtml: r.filiereHtml,
+  }));
+  etat.affichees = 0;
 
   tbody.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  rows.forEach(r => {
-    const tr = document.createElement('tr');
-    tr.innerHTML =
-      `<td data-label="Établissement">${r.nom}</td>` +
-      `<td data-label="Ville">${escapeHtml(r.ville||'—')}</td>` +
-      `<td data-label="Filière">${r.filiereHtml !== undefined ? r.filiereHtml : escapeHtml(r.filiere)}</td>` +
-      `<td data-label="Contact">${r.contact}</td>`;
-    frag.appendChild(tr);
-  });
-  tbody.appendChild(frag);
+  espEtabAfficherLot(prefix);
   const wrap = tbody.closest('.table-wrap');
   if(wrap) wrap.hidden = rows.length === 0;
 
