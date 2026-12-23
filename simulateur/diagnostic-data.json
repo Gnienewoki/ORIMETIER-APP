@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-17",
-  "source": "grille profils x options v5 + décisions du 15 déc. ; universités et FP repris du moteur du 11 déc.",
+  "version": "2026-12-23",
+  "source": "grille profils x options v5 + décisions du 15 déc. ; INP-HB : CPGE renommée EPGE, ESAS ajoutée (23 déc.) ; universités et FP repris du moteur du 11 déc.",
   "profils": [
     {
       "n": 1,
@@ -6802,8 +6802,8 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "ESA / ESI",
-      "filiere": "Aéronautique (TS Aéro, nouveau dans la brochure 2025)",
+      "ecole": "ESAS",
+      "filiere": "Techniciens Supérieurs en Aéronautique (TSAERO)",
       "series": "C, D, E, F1, F2, F3",
       "age_max": 24,
       "famille": "Génie mécanique",
@@ -6824,7 +6824,7 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "CPGE",
+      "ecole": "EPGE",
       "filiere": "BCPST",
       "series": "C, D",
       "age_max": 22,
@@ -6848,7 +6848,7 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "CPGE",
+      "ecole": "EPGE",
       "filiere": "ECG (ex ECS)",
       "series": "A1, B, C, D",
       "age_max": 22,
@@ -6871,7 +6871,7 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "CPGE",
+      "ecole": "EPGE",
       "filiere": "PCSI, PSI, PC",
       "series": "C, D, E",
       "age_max": 22,
@@ -6894,7 +6894,7 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "CPGE",
+      "ecole": "EPGE",
       "filiere": "MPSI, MP2I, MPI, MP",
       "series": "C, E",
       "age_max": 22,
@@ -6917,7 +6917,7 @@
     },
     {
       "tutelle": "INP-HB",
-      "ecole": "CPGE",
+      "ecole": "EPGE",
       "filiere": "LSA (nouveau dans la brochure 2025)",
       "series": "A1, A2, C, D",
       "age_max": 22,
