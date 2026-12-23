@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORIMETIER — Simulateur d'options</title>
+<meta name="description" content="Simulateur d'options ORIMETIER : réponds à quelques questions et découvre les filières et concours ouverts pour toi.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16130f,#f2efea);--mute:light-dark(#5d5850,#aaa49a);--line:light-dark(#e3ded6,#2d2a26);--panel:light-dark(#f7f4ef,#1c1a17);--or:#f77f00;--orInk:#1a0f00;--ok:light-dark(#00804d,#3fc48a);--warn:light-dark(#b35f00,#ffae4d);--soft:light-dark(#8a6d00,#e3c35a);--no:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--or);color:var(--orInk);padding:22px max(4vw,16px) 18px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%}
+header p{margin:8px 0 0;max-width:70ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.presets span{font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+header button{border-color:var(--orInk)}
+.munis{background:rgba(255,255,255,.55);border-radius:10px;padding:10px 14px;font-weight:600}
+.niv4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;max-width:900px}
+.niv4 button{font-size:17px;font-weight:800;padding:14px 12px;background:var(--panel);border-width:2px}
+.reset{background:var(--orInk);color:#fff;border-color:var(--orInk);font-weight:700}
+#form .reset{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%}
+.vide{padding:28px 0;color:var(--mute);font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#form{padding:20px max(3vw,16px);border-right:1px solid var(--line)}
+#out{padding:20px max(3vw,16px)}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 22px;padding:10px 0 0}
+legend{font-weight:800;font-size:19px;padding:0 8px 0 0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.hide{display:none!important}.fixe{display:none!important}
+.plist h4{margin:12px 0 6px;font-size:14px;color:var(--mute);font-weight:700}
+.plist .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.plist button{text-align:left;padding:8px 12px;line-height:1.25;border-color:var(--line);background:var(--panel)}
+.plist button .pn{font-weight:800;color:var(--or);margin-right:6px}
+#profChoisi{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);border:1.5px solid var(--or);border-radius:10px;padding:10px 14px}
+#profChoisi b{flex:1;font-size:16px}
+.alerte{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--no);background:var(--panel);font-size:15px}
+table{border-collapse:collapse;width:100%}
+.tab th,.tab td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.tab th{background:var(--panel)}.tab td:last-child{width:38%}
+
+.notes td,.notes th{padding:3px 4px;text-align:left;font-size:14px;font-weight:500}
+.notes th{color:var(--mute)}
+.notes input{min-height:40px;padding:4px 6px;text-align:center}
+.scroll{overflow-x:auto}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+#prof{background:var(--panel);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+#prof h2{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-weight:800}
+.figs{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:26px;font-weight:800;line-height:1.1}
+.figs small{font-size:13px;color:var(--mute)}
+.count{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.count span{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel)}
+.opt{border-top:1px solid var(--line);padding:12px 0}
+.opt h3{margin:0;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.v{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.v.oui,.v.oui_concours,.v.oui_condition{color:var(--ok)}.v.a_completer{color:var(--warn)}.v.non_recommande{color:var(--soft)}.v.non{color:var(--no)}.v.ferme{color:var(--mute)}
+.opt ul{margin:6px 0 0;padding-left:20px}
+.opt li{margin:2px 0}
+.why{color:var(--mute);font-size:14px}
+.msg{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--or);font-size:14px}
+.sub{margin:8px 0 0;padding:0;list-style:none}
+.sub li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:3px 0;border-bottom:1px dashed var(--line)}
+.sub .v{font-size:12px}
+.case{border:1.5px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--panel)}
+.case>.tete{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.case .rang{font-size:12px;font-weight:700;color:var(--or);white-space:nowrap}
+.case .val{flex:1;font-size:15px}
+.case .val.vide{color:var(--mute)}
+.case .x{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;min-height:40px;padding:0 12px}
+.case.ouverte{border-color:var(--or)}
+.choix{padding:0 12px 10px}
+.fm{border-top:1px solid var(--line)}
+.fm>.nomf{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:6px 0;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fm small{color:var(--mute);font-size:13px}
+.fm ul{margin:2px 0 8px;padding-left:18px;font-size:14px}
+.fm .dip{color:var(--mute);font-size:12px;margin-left:6px}
+.fm .q{font-weight:700;margin:4px 0 6px;font-size:15px}
+.fm .btns{display:flex;gap:8px;margin:0 0 10px}
+.supl .pg{display:grid;gap:6px;margin:4px 0 10px}
+.supl .pg button{text-align:left;padding:8px 12px;line-height:1.25;border-color:var(--line);background:var(--panel)}
+.supl .pg small{color:var(--mute)}
+.alt{margin:4px 0 0;padding-left:0;list-style:none;font-size:14px}
+.alt li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0}
+.alt button{min-height:34px;padding:2px 10px;font-size:13px}
+.syn h2.t{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:18px 0 4px}
+.fiche{border-top:1px solid var(--line);padding:10px 0}
+.fiche h3{margin:0;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fiche .num{font-weight:800;color:var(--or)}
+.fiche .res{margin:3px 0 0;font-size:15px}
+.acc{font-size:12px;color:var(--mute);margin-left:4px}
+.leg{font-size:13px;color:var(--mute);margin:8px 0 0}
+.mentions{list-style:none;padding:0;margin:4px 0 10px;display:grid;gap:7px;font-size:14.5px}
+.mentions .v{margin-right:6px}
+.lecture summary{font-weight:700;cursor:pointer}
+details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-height:420px;overflow:auto}
+.err{color:var(--no);font-weight:600}
+.s-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);background:light-dark(#fff,#1c1a17);border-bottom:1px solid var(--line)}
+.s-top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-height:44px}
+.s-top .nm{font-weight:800;font-size:22px;letter-spacing:.04em;color:light-dark(#14513a,#7fd1a6)}
+.s-top .nm span{color:#ff7a1a}
+.s-top .ret{font-size:14px;font-weight:600;color:light-dark(#14513a,#7fd1a6);text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="s-top"><a href="index.html" aria-label="ORIMETIER, retour à l'accueil"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="#14513a" stroke-width="3"/><circle cx="24" cy="24" r="14" fill="none" stroke="#ff7a1a" stroke-width="2"/><polygon points="24,9 29,24 24,39 19,24" fill="#14513a"/><polygon points="24,9 29,24 19,24" fill="#ff7a1a"/></svg><span class="nm">ORI<span>METIER</span></span></a><a class="ret" href="index.html">Retour à l'accueil</a></div>
+<header>
+<h1>Admis ou pas à ton examen, ton avenir ne s'arrête pas là.</h1>
+<p>Tu es en 3ème ou en Terminale ? Entre ton âge, tes notes et le métier qui te fait rêver. En quelques minutes, découvre toutes tes options d'orientation et de concours, celles que tu peux vraiment viser.</p>
+<p style="font-weight:800;font-size:18px">Ne décide plus sans savoir.</p>
+<div class="btns"><button type="button" id="goOptions" onclick="var n=document.getElementById('niv4');n.scrollIntoView({behavior:'smooth',block:'center'});var b=n.querySelector('button');if(b)b.focus({preventScroll:true});">Découvrir mes options</button></div>
+<p class="munis">Élève de 3ème ou de Terminale cette année : munis-toi de ton bulletin de fin d'année et de ta collante d'examen. Tu auras toutes tes notes sous la main pour bien remplir le test.</p>
+<div class="niv4" id="niv4"><button type="button" data-niv4="n3">Niveau 3ème</button><button type="button" data-niv4="n21">Seconde ou Première</button><button type="button" data-niv4="nbac">Terminale</button><button type="button" data-niv4="nautre">Autre profil</button></div>
+<div class="presets"><button type="button" class="reset" id="reset1">Réinitialiser</button><button type="button" id="partager">Partager le simulateur</button><span id="lienPartage" class="why" hidden></span></div>
+</header>
+<main>
+<form id="form" autocomplete="off">
+<fieldset><legend>Profil de l'élève</legend>
+<input type="hidden" id="profil">
+<div id="profListe"><p class="hint" style="margin:0" id="profQ">Choisis ton niveau.</p><div class="plist" id="niveaux"></div><div class="plist" id="profils"></div></div>
+<div id="profChoisi" class="hide"><b id="profNom"></b><button type="button" id="profChanger">Changer de profil</button></div>
+</fieldset>
+<fieldset class="apres"><legend>L'élève</legend>
+<div class="g">
+<label>Classe<select id="classe"><option value="">Choisis la classe</option><option value="3eme">3ème</option><option value="6eme">6ème</option><option value="5eme_4eme">5ème ou 4ème</option><option value="2nde">Seconde</option><option value="1ere">Première</option><option value="terminale">Terminale</option><option value="fp3">Formation pro, 3e année</option></select></label>
+<label>Scolarité<select id="en_cours"><option value="oui">Année en cours</option><option value="non">Hors scolarité</option></select></label>
+<label data-for="tle">BAC obtenu<select id="bac"><option value="non">Pas le BAC</option><option value="attente">En attente des résultats</option><optgroup label="Général"><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option></optgroup><optgroup label="Technique"><option>G1</option><option>G2</option><option>AB</option><option>E</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F7</option><option>H</option></optgroup></select></label>
+<label data-for="bepc">BEPC<select id="bepc"><option value=""></option><option value="oui">Oui</option><option value="non">Non</option></select></label>
+<label>Date de naissance<input id="date_naissance" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"><span id="dateErr" class="why" hidden>Date invalide, écris-la ainsi : 05/03/2010</span></label>
+<label data-for="nonfp">Sexe<select id="sexe"><option value=""></option><option value="F">Fille</option><option value="M">Garçon</option></select></label>
+<label>Nationalité<select id="nationalite"><option value=""></option><option value="naissance">Ivoirien de naissance</option><option value="naturalise">Ivoirien naturalisé</option><option value="etranger">Autre nationalité</option></select></label>
+</div>
+</fieldset>
+
+<fieldset class="apres" data-for="bacf"><legend>BAC</legend>
+<div class="g">
+<label data-for="anbac">Année du BAC<input id="annee_bac" inputmode="numeric" placeholder="ex. 2025"></label>
+</div>
+<div data-for="nbac"><p class="hint">Notes du BAC : elles servent seulement à l'université et aux grandes écoles publiques (moyennes de sélection)</p><div class="g" id="nbacG"></div>
+<details><summary>Autres matières du BAC</summary><div class="g" id="nbacX"></div></details></div>
+</fieldset>
+
+<fieldset class="apres" data-for="fp"><legend>Formation professionnelle</legend>
+<div class="g">
+<label>Diplôme<select id="bt_cap"><option value=""></option><option value="BT">BT</option><option value="CAP">CAP</option></select></label>
+<label><span id="btFilLbl">Filière du diplôme</span><select id="bt_filiere"><option value=""></option></select></label>
+</div>
+<p class="hint">Seul le diplôme obtenu est pris en compte : un CAP ou un BT pas encore obtenu n'est pas traité.</p>
+<div data-for="fpbt"><p class="hint">Notes du BT (pour les grandes écoles ouvertes au BT)</p><div class="g" id="nbt"></div></div>
+</fieldset>
+
+<fieldset class="apres" data-for="c3"><legend>Classe de 3ème</legend>
+<div class="g">
+<label>A repris une classe de la 6ème à la 3ème<select id="redouble"><option value=""></option><option value="oui">Oui</option><option value="non">Non</option></select></label>
+<label>A repris la 3ème<select id="redouble_3eme"><option value=""></option><option value="oui">Oui</option><option value="non">Non</option></select></label>
+<label>Établissement<input id="etablissement"></label>
+<label>Moyenne annuelle<input id="moyenne_annuelle" class="note" inputmode="decimal" maxlength="5"></label>
+</div>
+<p class="hint">Notes de 3ème par trimestre et notes du BEPC</p>
+<div class="scroll"><table class="notes"><thead><tr><th>Matière</th><th>T1</th><th>T2</th><th>T3</th><th>BEPC</th></tr></thead><tbody id="n3"></tbody></table></div>
+<div class="g" style="margin-top:8px"><label>Anglais BEPC oral<input id="bepc_a_oral" class="note" inputmode="decimal" maxlength="5"></label><label>Anglais BEPC écrit<input id="bepc_a_ecrit" class="note" inputmode="decimal" maxlength="5"></label></div>
+</fieldset>
+
+<fieldset class="apres" data-for="pasbt"><legend id="famLeg">Familles de métiers</legend>
+<p class="hint" id="famAide" style="margin:0 0 8px"></p>
+<div class="hide"><select id="fam1"></select><select id="fam2"></select><select id="fam3"></select></div>
+<div id="famCases"></div>
+</fieldset>
+
+<fieldset class="apres" data-for="aptitaille"><legend>Pour certains concours</legend>
+<div class="g">
+<label>Aptitude physique<select id="apte"><option value=""></option><option value="oui">Apte</option><option value="non">Inapte</option></select></label>
+<label>Taille (m)<input id="taille" inputmode="decimal" placeholder="ex. 1,70"></label>
+</div>
+</fieldset>
+<button type="button" class="reset apres" id="reset2">Réinitialiser le questionnaire</button>
+</form>
+
+<section id="out" aria-live="polite">
+<p>Chargement du moteur…</p>
+</section>
+</main>
+<script src="simulateur/moteur.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const M3 = [['cf', 'Français'], ['orth', 'Orthographe'], ['m', 'Maths'], ['pc', 'Physique-chimie'], ['svt', 'SVT'], ['a', 'Anglais'], ['hg', 'Histoire-géo'], ['lv2', 'LV2']];
+const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 'HISTOIRE_GEO'];
+const BAC2 = ['LV1', 'LV2', 'ALLEMAND', 'ESPAGNOL', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
+const BT = ['MATHS', 'FRANCAIS', 'ANGLAIS', 'PHYSIQUE', 'SVT'];
+const nom = k => k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
+const LBL = { oui: 'Oui', oui_concours: 'Oui, soumis à concours', oui_condition: 'Oui, soumis à condition', a_completer: 'À compléter', non_recommande: 'Déconseillé', non: 'Non', ferme: 'Fermé' };
+const VISIBLES = ['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande'];
+const RANG = { oui: 0, oui_concours: 0, oui_condition: 1, a_completer: 2, non_recommande: 3, non: 4, ferme: 5 };
+
+$('n3').innerHTML = M3.map(([k, l]) => `<tr><td>${l}</td>${[1, 2, 3].map(t => `<td><input id="t${t}_${k}" class="note" inputmode="decimal" maxlength="5" aria-label="${l} T${t}"></td>`).join('')}<td>${k === 'a' ? '<span class="why">plus bas</span>' : `<input id="b_${k}" class="note" inputmode="decimal" maxlength="5" aria-label="${l} BEPC">`}</td></tr>`).join('');
+const champ = (p, k) => `<label>${nom(k)}<input id="${p}${k}" class="note" inputmode="decimal" maxlength="5"></label>`;
+$('nbacG').innerHTML = BAC1.map(k => champ('bac_', k)).join('');
+$('nbacX').innerHTML = BAC2.map(k => champ('bac_', k)).join('');
+$('nbt').innerHTML = BT.map(k => champ('bt_', k)).join('');
+
+const ids = () => [...document.querySelectorAll('#form input,#form select')].map(x => x.id);
+const v = id => ($(id)?.value ?? '').trim();
+const n = id => { const x = v(id).replace(',', '.'); return x === '' || isNaN(Number(x)) ? null : Number(x); };
+function dateISO(t) {
+  let m = t.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/), j, mo, a;
+  if (m) { j = +m[1]; mo = +m[2]; a = +m[3]; }
+  else if ((m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/))) { a = +m[1]; mo = +m[2]; j = +m[3]; }
+  else return '';
+  const d = new Date(a, mo - 1, j);
+  if (d.getFullYear() !== a || d.getMonth() !== mo - 1 || d.getDate() !== j || a < 1950 || d > new Date()) return '';
+  return `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
+}
+const b = id => v(id) === 'oui' ? true : v(id) === 'non' ? false : undefined;
+
+const tleTab = () => v('classe') === 'terminale'; // 18 déc. 14:08 : terminale en tableau ; 14:15 : BAC technique aussi
+const hs3 = () => v('classe') === '3eme' && v('en_cours') === 'non'; // 22 déc. (sa décision) : 3ème hors scolarité (profils 3 et 4) ne peut pas être orienté : ni notes, ni moyenne, ni redoublement, ni établissement, ni sexe ; seul l'âge compte
+function lire() {
+  const e = { classe: v('classe'), en_cours: v('en_cours') === 'oui' };
+  const set = (k, x) => { if (x !== null && x !== undefined && x !== '') e[k] = x; };
+  set('bepc', b('bepc')); set('date_naissance', dateISO(v('date_naissance'))); if (!['fp3', '5eme_4eme', '2nde', '1ere'].includes(e.classe) && !tleTab() && !hs3()) set('sexe', v('sexe')); set('nationalite', v('nationalite')); // 18 déc. : sexe inutile au CAP, BT et 5e/4e
+  if (e.classe === 'terminale') {
+    e.bac = v('bac'); set('annee_bac', n('annee_bac'));
+    const nb = {}; for (const k of BAC1.concat(BAC2)) { const x = n('bac_' + k); if (x !== null) nb[k] = x; }
+    if (Object.keys(nb).length && (!tleTab() || e.en_cours)) e.notes_bac = nb; // 14:08 : notes du BAC seulement pour l'université et les grandes écoles (BAC de l'année)
+  }
+  if (e.classe === 'fp3') {
+    set('bt_cap', v('bt_cap')); set('bt_filiere', v('bt_filiere'));
+    // 18 déc. : plus de notes du BT
+  }
+  if (e.classe === '3eme' && !hs3()) {
+    set('redouble', b('redouble')); set('redouble_3eme', b('redouble_3eme')); set('etablissement', v('etablissement')); set('moyenne_annuelle', n('moyenne_annuelle'));
+    const t = {}, bp = {};
+    for (const [k] of M3) {
+      const tr = [1, 2, 3].map(i => n(`t${i}_${k}`));
+      if (tr.some(x => x !== null)) t[k] = tr;
+      if (k !== 'a') { const x = n('b_' + k); if (x !== null) bp[k] = x; }
+    }
+    const o = n('bepc_a_oral'), ec = n('bepc_a_ecrit');
+    if (o !== null || ec !== null) bp.a = { oral: o, ecrit: ec };
+    if (Object.keys(t).length) e.notes3 = t;
+    if (Object.keys(bp).length) e.notes_bepc = bp;
+  }
+  const f = ['fam1', 'fam2', 'fam3'].map(v).filter(Boolean);
+  if (f.length && !['fp3', '5eme_4eme'].includes(e.classe) && !tleTab()) e.familles = f; // 18 déc. : pas de familles pour le BT ni le CAP
+  if (!['fp3', '5eme_4eme', '3eme', '2nde', '1ere'].includes(e.classe) && !tleTab()) { set('apte', b('apte')); set('taille', n('taille')); } // 18 déc. : ni aptitude ni taille au CAP, BT, 5e/4e et 3ème
+  return e;
+}
+
+const GEN = ['A1', 'A2', 'B', 'C', 'D'], TECH = ['G1', 'G2', 'AB', 'E', 'F1', 'F2', 'F3', 'F4', 'F7', 'H'];
+const PROFILS = [
+  ['1', '3ème', 'Année en cours, admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'oui' }],
+  ['2', '3ème', 'Année en cours, pas admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'non' }],
+  ['3', '3ème', 'Hors scolarité, admis au BEPC', { classe: '3eme', en_cours: 'non', bepc: 'oui' }],
+  ['4', '3ème', 'Hors scolarité, pas admis au BEPC', { classe: '3eme', en_cours: 'non', bepc: 'non' }],
+  ['5', '2nde ou 1ère (générale ou technique)', 'Admis au BEPC (en cours ou hors scolarité)', { bepc: 'oui' }, { classes: ['2nde', '1ere'] }],
+  ['6', '2nde ou 1ère (générale ou technique)', 'Pas admis au BEPC (en cours ou hors scolarité)', { bepc: 'non' }, { classes: ['2nde', '1ere'] }],
+  ['7', 'Terminale, année en cours', 'Admis au BAC général, admis au BEPC', { classe: 'terminale', en_cours: 'oui', bepc: 'oui' }, { bacs: GEN }],
+  ['8', 'Terminale, année en cours', 'Admis au BAC général, pas admis au BEPC', { classe: 'terminale', en_cours: 'oui', bepc: 'non' }, { bacs: GEN }],
+  ['9', 'Terminale, année en cours', 'Pas admis au BAC (ou en attente), admis au BEPC', { classe: 'terminale', en_cours: 'oui', bepc: 'oui' }, { bacs: ['non', 'attente'] }],
+  ['10', 'Terminale, année en cours', 'Pas admis au BAC (ou en attente), pas admis au BEPC', { classe: 'terminale', en_cours: 'oui', bepc: 'non' }, { bacs: ['non', 'attente'] }],
+  ['11', 'Terminale, hors scolarité', 'Pas admis au BAC, pas admis au BEPC', { classe: 'terminale', en_cours: 'non', bepc: 'non', bac: 'non' }],
+  ['12', 'Terminale, hors scolarité', 'Admis au BAC général, pas admis au BEPC', { classe: 'terminale', en_cours: 'non', bepc: 'non' }, { bacs: GEN }],
+  ['13', 'Terminale, hors scolarité', 'Pas admis au BAC, admis au BEPC', { classe: 'terminale', en_cours: 'non', bepc: 'oui', bac: 'non' }],
+  ['14', 'Terminale, hors scolarité', 'Admis au BAC général, admis au BEPC', { classe: 'terminale', en_cours: 'non', bepc: 'oui' }, { bacs: GEN }],
+  ['15', 'Autres profils', 'Élève de 5ème ou de 4ème', { classe: '5eme_4eme', en_cours: 'oui' }],
+  ['16', 'Autres profils', 'Formation pro, 3e année, BT obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'BT' }],
+  ['17', 'Autres profils', 'Formation pro, 3e année, CAP obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'CAP' }],
+  ['18', 'BAC technique', 'Séries G1, G2, AB, E, F, H (en cours ou hors scolarité)', { classe: 'terminale' }, { bacs: TECH }],
+  ['6e', 'Autres profils', 'Élève de 6ème (hors grille)', { classe: '6eme', en_cours: 'oui' }],
+];
+const PDE = k => PROFILS.find(p => p[0] === k);
+let listeOuverte = false;
+const NIVEAUX = [
+  ['n3', 'Niveau 3ème', ['3ème']],
+  ['n21', 'Seconde ou Première', ['2nde ou 1ère (générale ou technique)']],
+  ['nbac', 'Terminale', ['Terminale, année en cours', 'Terminale, hors scolarité', 'BAC technique']],
+  ['nautre', 'Autres profils (6ème, 5ème, 4ème, formation professionnelle)', ['Autres profils']],
+];
+const niveauDe = k => { const P = PDE(k); return P ? (NIVEAUX.find(n => n[2].includes(P[1])) || [])[0] : null; };
+let niveauChoisi = null;
+$('niveaux').innerHTML = `<div class="pg">${NIVEAUX.map((n, i) => `<button type="button" data-niv="${n[0]}"><span class="pn">${i + 1}</span>${esc(n[1])}</button>`).join('')}</div>`;
+function dessinerProfils() {
+  const N = NIVEAUX.find(n => n[0] === niveauChoisi);
+  $('niveaux').classList.toggle('hide', !!N);
+  $('profQ').textContent = N ? N[1] + ' : choisis le profil de l\'élève.' : 'Choisis ton niveau.';
+  $('profils').innerHTML = N ? `<button type="button" id="autreNiveau">Changer de niveau</button>` + N[2].map(g => `<h4>${esc(g)}</h4><div class="pg">${PROFILS.filter(p => p[1] === g).map(p => `<button type="button" data-prof="${p[0]}" aria-pressed="${p[0] === v('profil')}">${/^\d+$/.test(p[0]) ? `<span class="pn">${p[0]}</span>` : ''}${esc(p[2])}</button>`).join('')}</div>`).join('') : '';
+}
+$('niveaux').addEventListener('click', ev => { const bt = ev.target.closest('[data-niv]'); if (bt) { niveauChoisi = bt.dataset.niv; dessinerProfils(); } });
+function choisirProfil(k) {
+  const P = PDE(k); if (!P) return;
+  $('profil').value = k;
+  for (const [id, x] of Object.entries(P[3])) $(id).value = x;
+  const o = P[4] || {};
+  if (o.classes && !o.classes.includes(v('classe'))) $('classe').value = o.classes[0];
+  if (o.bacs && !o.bacs.includes(v('bac'))) $('bac').value = o.bacs[0];
+  if (!o.bacs && !P[3].bac && P[3].classe !== 'terminale') $('bac').value = 'non';
+  listeOuverte = false;
+  calculer();
+  $('profChoisi').scrollIntoView({ block: 'start' });
+}
+$('profils').addEventListener('click', ev => { if (ev.target.closest('#autreNiveau')) { niveauChoisi = null; dessinerProfils(); return; } const bt = ev.target.closest('[data-prof]'); if (bt) choisirProfil(bt.dataset.prof); });
+$('profChanger').addEventListener('click', () => { listeOuverte = true; niveauChoisi = niveauDe(v('profil')); montrer(); dessinerProfils(); });
+function montrerProfil() {
+  const P = PDE(v('profil'));
+  const fixes = P ? Object.keys(P[3]) : [];
+  const o = (P && P[4]) || {};
+  $('profListe').classList.toggle('hide', !!P && !listeOuverte);
+  $('profChoisi').classList.toggle('hide', !P || listeOuverte);
+  if (P) $('profNom').textContent = (/^\d+$/.test(P[0]) ? 'Profil ' + P[0] + ' : ' : '') + P[1] + ', ' + P[2].charAt(0).toLowerCase() + P[2].slice(1);
+  document.querySelectorAll('.apres').forEach(el => el.classList.toggle('hide', !P));
+  for (const id of ['classe', 'en_cours', 'bepc', 'bac', 'bt_cap']) $(id).closest('label').classList.toggle('fixe', fixes.includes(id));
+  for (const op of $('classe').options) op.hidden = !!o.classes && op.value !== '' && !o.classes.includes(op.value);
+  for (const op of $('bac').options) op.hidden = !!o.bacs && !o.bacs.includes(op.value);
+  for (const og of $('bac').querySelectorAll('optgroup')) og.hidden = [...og.children].every(x => x.hidden);
+  document.querySelectorAll('#profils [data-prof]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.prof === v('profil'))));
+}
+function montrer() { // 18 déc. : pasbt = profils BT et CAP sans aptitude, taille, familles ni notes
+  montrerProfil();
+  const c = v('classe');
+  const vis = { bepc: !['6eme', '5eme_4eme', 'fp3'].includes(c), nonfp: !['fp3', '5eme_4eme', '2nde', '1ere'].includes(c) && !tleTab() && !hs3(), fpbt: false, pasbt: !!c && !['fp3', '5eme_4eme'].includes(c) && !tleTab(), aptitaille: !!c && !['fp3', '5eme_4eme', '3eme', '2nde', '1ere'].includes(c) && !tleTab(), tle: c === 'terminale', fp: c === 'fp3', c3: c === '3eme' && !hs3(),
+    anbac: c === 'terminale' && v('en_cours') === 'non' && !['non', 'attente'].includes(v('bac')), bacf: c === 'terminale' && !['non', 'attente'].includes(v('bac')), nbac: c === 'terminale' && !['non', 'attente'].includes(v('bac')) && (!tleTab() || v('en_cours') === 'oui') };
+  document.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('hide', !vis[el.dataset.for]));
+  const dip = v('bt_cap');
+  for (const op of $('bt_filiere').options) op.hidden = op.value !== '' && op.dataset.dip !== dip;
+  const sel = $('bt_filiere').selectedOptions[0];
+  if (sel && sel.hidden) { const autre = [...$('bt_filiere').options].find(op => !op.hidden && op.value === sel.value); if (autre) autre.selected = true; else $('bt_filiere').value = ''; }
+  $('btFilLbl').textContent = dip ? 'Filière du ' + dip : 'Filière du diplôme';
+}
+
+// Notes sur 20 : 2 chiffres au plus avant la virgule, 2 après, jamais plus de 20.
+function bornerNote(x) {
+  let t = String(x).replace(/\./g, ',').replace(/[^0-9,]/g, '');
+  const i = t.indexOf(',');
+  let ent = (i < 0 ? t : t.slice(0, i)).slice(0, 2), dec = i < 0 ? null : t.slice(i + 1).replace(/,/g, '').slice(0, 2);
+  if (Number(ent) > 20) { ent = '20'; dec = null; }
+  if (ent === '20' && dec !== null) dec = dec.replace(/[1-9]/g, '0');
+  return dec === null ? ent : ent + ',' + dec;
+}
+document.addEventListener('input', ev => { const el = ev.target; if (el.classList && el.classList.contains('note')) { const b = bornerNote(el.value); if (b !== el.value) el.value = b; } }, true);
+const etatEtab = { ouvert: null, payant: false, actif: false }; // Étape 1 : mode gratuit seulement, payant n'est jamais mis à true sur cette page.
+function etabHtml(P) {
+  etatEtab.actif = !!P; // 18 déc. : sans bloc par établissement (BT), la fiche grandes écoles montre ses écoles
+  if (!P) return '';
+  const E = P.etablissements, pay = etatEtab.payant;
+  const groupe = type => E.filter(x => x.type === type).map(x => {
+    const dep = etatEtab.ouvert === x.etab;
+    const titre = `<button type="button" class="nomf" data-etab="${esc(x.etab)}"><span><b>${esc(x.etab)}</b></span><small>${x.n_ouvertes ? x.n_ouvertes + ' filière' + (x.n_ouvertes > 1 ? 's' : '') + ' ouverte' + (x.n_ouvertes > 1 ? 's' : '') : 'aucune filière ouverte'} ${dep ? '▴' : '▾'}</small></button>`;
+    if (!dep) return `<div class="fm">${titre}</div>`;
+    const corps = pay
+      ? `<ul class="sub">${x.filieres.map(f => `<li><span class="v ${esc(f.verdict)}">${esc(LBL[f.verdict])}</span>${esc(f.filiere)}${f.raison ? `<span class="why">${esc(f.raison)}</span>` : ''}</li>`).join('')}</ul>`
+      : `<p class="res" style="font-size:14px;margin:0 0 4px">${x.n_ouvertes} filière${x.n_ouvertes > 1 ? 's' : ''} sur ${x.n_total} ${x.n_ouvertes > 1 ? 'te sont ouvertes' : "t'est ouverte"}.</p><p class="why" style="margin:0 0 10px">La liste complète, avec la raison de chaque refus, est dans le diagnostic complet (payant).</p>`;
+    return `<div class="fm">${titre}${corps}</div>`;
+  }).join('');
+  const prives = P.prives.recommandes.length ? '' : `<p class="why">${esc(P.prives.note)}</p>`;
+  return `<div class="syn"><h2 class="t">Tes options par établissement</h2>
+<p class="hint">Universités publiques</p>${groupe('Université publique')}
+<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}
+<p class="hint">Établissements privés recommandés${pay ? '' : ' (payant)'}</p>${prives}</div>`;
+}
+let FAMS = [], FAMS_FP = [], FAMS_SUP = [];
+const famSup = () => v('classe') === 'terminale' && !['', 'non', 'attente'].includes(v('bac'));
+function choisirJeuFamilles() {
+  const sup = famSup(); FAMS = sup ? FAMS_SUP : FAMS_FP;
+  $('famAide').textContent = sup ? moteur.aideFamillesSup : moteur.aideFamilles;
+  $('famLeg').textContent = sup ? 'Familles de formation (après le BAC)' : 'Familles de métiers';
+  for (const id of ['fam1', 'fam2', 'fam3']) if (v(id) && !FAMS.some(F => F.famille === v(id))) $(id).value = '';
+}
+const CASES = [['fam1', '1er choix'], ['fam2', '2e choix'], ['fam3', '3e choix']];
+const etatFam = { caseOuverte: null, familleOuverte: null };
+function dessinerFamilles() {
+  const pris = CASES.map(([id]) => $(id).value);
+  $('famCases').innerHTML = CASES.map(([id, lib], k) => {
+    const val = pris[k], ouverte = etatFam.caseOuverte === id;
+    const dispo = FAMS.filter(F => !pris.includes(F.famille) || F.famille === val);
+    const liste = !ouverte ? '' : `<div class="choix">${dispo.map(F => {
+      const dep = etatFam.familleOuverte === F.famille;
+      return `<div class="fm"><button type="button" class="nomf" data-act="voir" data-f="${esc(F.famille)}"><span>${esc(F.famille)}</span><small>${F.filieres.length} filière${F.filieres.length > 1 ? 's' : ''} ${dep ? '▴' : '▾'}</small></button>
+${dep ? `<ul>${F.filieres.map(f => `<li>${esc(f.nom)}<span class="dip">${esc(f.diplomes.join(', '))}</span></li>`).join('')}</ul>
+<p class="q">Choisir cette famille ?</p><div class="btns"><button type="button" data-act="oui" data-f="${esc(F.famille)}">Oui, je la choisis</button><button type="button" data-act="non">Non</button></div>` : ''}</div>`;
+    }).join('')}</div>`;
+    return `<div class="case${ouverte ? ' ouverte' : ''}"><div style="display:flex;align-items:center"><button type="button" class="tete" data-act="case" data-case="${id}"><span class="rang">${lib}</span><span class="val${val ? '' : ' vide'}">${val ? esc(val) : 'Touche pour choisir une famille'}</span></button>${val ? `<button type="button" class="x" data-act="retirer" data-case="${id}" aria-label="Retirer ${esc(val)}">Retirer</button>` : ''}</div>${liste}</div>`;
+  }).join('');
+}
+function actionFamille(ev) {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'case') { etatFam.caseOuverte = etatFam.caseOuverte === b.dataset.case ? null : b.dataset.case; etatFam.familleOuverte = null; }
+  else if (act === 'voir') etatFam.familleOuverte = etatFam.familleOuverte === b.dataset.f ? null : b.dataset.f;
+  else if (act === 'non') etatFam.familleOuverte = null;
+  else if (act === 'oui') { $(etatFam.caseOuverte).value = b.dataset.f; etatFam.caseOuverte = null; etatFam.familleOuverte = null; calculer(); return; }
+  else if (act === 'retirer') {
+    const reste = CASES.map(([id]) => $(id).value).filter((x, k) => x && CASES[k][0] !== b.dataset.case);
+    CASES.forEach(([id], k) => { $(id).value = reste[k] || ''; });
+    etatFam.caseOuverte = null; etatFam.familleOuverte = null; calculer(); return;
+  }
+  dessinerFamilles();
+}
+let moteur = null;
+const itemNom = it => it.universite ? `${it.universite} : ${it.filiere}` : it.ecole ? `${it.ecole} : ${it.filiere}` : (it.filiere || it.nom || it.serie || '');
+const motifs = m => (m || []).map(x => x.texte).join(' ');
+function sousListe(items, titre) {
+  if (!items || !items.length) return '';
+  const tri = items.slice().sort((a, b) => (RANG[a.verdict] ?? 0) - (RANG[b.verdict] ?? 0));
+  const li = it => `<li>${it.verdict ? `<span class="v ${esc(it.verdict)}">${esc(LBL[it.verdict] || it.verdict)}</span>` : ''}<span>${esc(itemNom(it))}${it.series_possibles && it.series_possibles.length ? ' (série ' + esc(it.series_possibles.join(' ou ')) + ')' : ''}</span>${motifs(it.motifs) ? `<span class="why">${esc(motifs(it.motifs))}</span>` : ''}${it.note && !motifs(it.motifs).includes(it.note) ? `<span class="why">${esc(it.note)}</span>` : ''}</li>`;
+  const ouverts = tri.filter(i => VISIBLES.concat([undefined]).includes(i.verdict));
+  const tete = ouverts.length ? ouverts : tri.slice(0, 6);
+  const reste = tri.filter(i => !tete.includes(i));
+  return `<p class="hint">${esc(titre)} : ${ouverts.length} ouvert${ouverts.length > 1 ? 's' : ''} sur ${items.length}</p><ul class="sub">${tete.map(li).join('')}</ul>${reste.length ? `<details><summary>Voir les ${reste.length} autres</summary><ul class="sub">${reste.map(li).join('')}</ul></details>` : ''}`;
+}
+function autresFamilles(o) {
+  const a = (o.autres_familles || []).filter(i => VISIBLES.includes(i.verdict));
+  if (!a.length) return '';
+  return `<details><summary>Hors de tes 3 familles : ${a.length} autre${a.length > 1 ? 's' : ''} filière${a.length > 1 ? 's' : ''} ouverte${a.length > 1 ? 's' : ''}</summary>${sousListe(a, 'Autres familles')}</details>`;
+}
+function carte(o) {
+  const extra = [];
+  if (o.serie_suggeree) extra.push(`Série conseillée : ${o.serie_suggeree}`);
+  if (o.procedure) extra.push(o.procedure);
+  if (o.note) extra.push(o.note);
+  return `<div class="opt"><h3><span class="v ${esc(o.verdict)}">${esc(LBL[o.verdict])}</span>${esc(o.option)}</h3>
+${o.motifs && o.motifs.length ? `<ul>${o.motifs.map(m => `<li class="why">${esc(m.texte)}</li>`).join('')}</ul>` : ''}
+${extra.map(x => `<p class="why" style="margin:4px 0 0">${esc(x)}</p>`).join('')}
+${o.message ? `<p class="msg">${esc(o.message)}</p>` : ''}
+${sousListe(o.lycees, 'Lycées')}${sousListe(o.series, 'Séries')}${sousListe(o.filieres, o.autres_familles && o.autres_familles.length ? 'Filières de tes 3 familles' : 'Filières')}${autresFamilles(o)}${sousListe(o.filieres_publiques, 'Filières publiques')}${sousListe(o.concours, 'Concours')}
+${o.prive ? `<p class="hint">Privé : ${esc(o.prive.filieres.map(f => f.filiere).join(', '))}. ${esc(o.prive.note)}</p>` : ''}</div>`;
+}
+
+const ligneItem = it => `<li>${it.verdict ? `<span class="v ${esc(it.verdict)}">${esc(LBL[it.verdict] || it.verdict)}</span>` : ''}<span>${esc(it.nom)}${it.acces && it.acces.length ? `<span class="acc">${esc(it.acces.join(', '))}</span>` : ''}</span>${it.raison ? `<span class="why">${esc(it.raison)}</span>` : ''}</li>`;
+function ficheHtml(f, num) {
+  const ouverts = (f.items || []).filter(i => VISIBLES.includes(i.verdict));
+  const montrer = f.voie === 'techniques' || f.voie === 'excellence' ? ouverts : (f.apercu || []);
+  const reste = ouverts.filter(i => !montrer.includes(i));
+  const fermes = (f.items || []).filter(i => !ouverts.includes(i));
+  const af = f.autres_familles || [];
+  if (['univ', 'ge'].includes(f.voie) && !etatEtab.payant && etatEtab.actif) return `<div class="fiche"><h3>${num ? `<span class="num">${num}</span>` : ''}<span class="v ${esc(f.verdict)}">${esc(LBL[f.verdict])}</span>${esc(f.titre)}</h3>${f.resume ? `<p class="res">${esc(f.resume)}</p>` : ''}<p class="why" style="margin:2px 0 0">Le détail par établissement est plus haut.</p></div>`;
+  const liste = ['seconde', 'privee', 'reprise', 'appr', 'excellence', 'techniques'].includes(f.voie) ? '' : `<ul class="sub">${montrer.map(ligneItem).join('')}</ul>`;
+  return `<div class="fiche"><h3>${num ? `<span class="num">${num}</span>` : ''}<span class="v ${esc(f.verdict)}">${esc(LBL[f.verdict])}</span>${esc(f.titre)}</h3>
+${f.resume ? `<p class="res">${esc(f.resume)}</p>` : ''}${f.raison ? `<p class="why" style="margin:2px 0 0">${esc(f.raison)}</p>` : ''}${liste}
+${reste.length ? `<details><summary>Voir les ${reste.length} autres</summary><ul class="sub">${reste.map(ligneItem).join('')}</ul></details>` : ''}
+${af.length ? `<details><summary>Hors de tes 3 familles : ${af.length} autre${af.length > 1 ? 's' : ''}</summary><ul class="sub">${af.map(ligneItem).join('')}</ul></details>` : ''}
+${fermes.length && f.voie !== 'techniques' ? `<details><summary>Pas ouvertes pour toi : ${fermes.length}</summary><ul class="sub">${fermes.map(ligneItem).join('')}</ul></details>` : ''}</div>`;
+}
+function syntheseHtml(S) {
+  return `<div class="syn"><p class="leg">${esc(S.legende)}</p>
+<h2 class="t">Mes 3 conseils</h2>${S.conseils.length ? S.conseils.map((f, i) => ficheHtml(f, i + 1)).join('') : '<p class="why">Aucune voie de ton niveau n\'est ouverte avec les informations données.</p>'}
+${S.autres.length ? `<h2 class="t">Tes autres possibilités</h2>${S.autres.map(f => ficheHtml(f)).join('')}` : ''}
+${S.sous_le_niveau ? `<details class="fiche"><summary>Sous ton niveau : ${esc(S.sous_le_niveau.noms.join(', '))}</summary><p class="msg">${esc(S.sous_le_niveau.message)}</p></details>` : ''}</div>`;
+}
+function lectureHtml(L) {
+  if (!L) return '';
+  const bil = L.bilans.map(b => `<li><b>${esc(b.libelle)}${b.valeur !== null && b.valeur !== undefined ? ' : ' + esc(String(b.valeur).replace('.', ',')) : ''}.</b> ${esc(b.texte)}</li>`).join('');
+  return `<details class="opt lecture" open><summary>Comment lire ton diagnostic</summary>
+<p class="hint">Les mentions</p><ul class="mentions">${L.mentions.map(m => `<li><span class="v ${esc(m.verdict)}">${esc(m.libelle)}</span> ${esc(m.texte)}</li>`).join('')}</ul>
+${bil ? `<p class="hint">Tes moyennes et tes bilans</p><ul class="mentions">${bil}</ul>` : ''}
+<p class="hint">Options sous ton niveau</p><p class="why" style="margin:0">${esc(L.sous_le_niveau)}</p></details>`;
+}
+function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et 17 en tableau Options | Conditions
+  const pay = etatEtab.payant;
+  const det = l => {
+    const n = l.items.length, note = l.note ? `<p class="why" style="margin:4px 0 0">${esc(l.note)}</p>` : '';
+    if (!n) return note;
+    if (pay) return `<ul class="sub">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${note}`;
+    const mot = /^(Concours|CTAA)/.test(l.option) ? 'concours' : /^Lycées/.test(l.option) ? (n > 1 ? 'lycées' : 'lycée') : (n > 1 ? 'filières' : 'filière');
+    return `<p class="why" style="margin:4px 0 0">Tu es éligible à <b>${n} ${mot}</b>. Le détail est dans le diagnostic complet (payant).</p>${note}`;
+  };
+  return `<div class="syn"><h2 class="t">Tes options</h2>
+${T.length ? `<table class="tab"><thead><tr><th>Options</th><th>Conditions</th></tr></thead><tbody>${T.map(l => `<tr><td><b>${esc(l.option)}</b>${det(l)}</td><td>${esc(l.conditions)}${l.demarche ? `<p class="why" style="margin:4px 0 0">${esc(l.demarche)}</p>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="why">Aucune option ouverte avec les informations données.</p>'}</div>`;
+}
+function calculer() {
+  montrer();
+  if (moteur) choisirJeuFamilles();
+  if (FAMS.length) dessinerFamilles();
+  if (!moteur) return;
+  if (!v('profil') || !v('classe')) { $('out').innerHTML = '<p class="vide">Choisis le profil de l\'élève pour lancer le diagnostic, ou charge un exemple.</p>'; return; }
+  const e = lire();
+  try { localStorage.setItem('orimetier-simulateur-v1', JSON.stringify(Object.fromEntries(ids().map(i => [i, $(i).value])))); } catch (_) {}
+  let r;
+  try { r = moteur.diagnostiquer(e); } catch (err) { $('out').innerHTML = `<p class="err">Le moteur a planté : ${esc(err.message)}</p>`; return; }
+  const M = r.moyennes;
+  const ouvertes = r.options.filter(o => o.verdict !== 'ferme').sort((a, b) => RANG[a.verdict] - RANG[b.verdict]);
+  const fermees = r.options.filter(o => o.verdict === 'ferme');
+  const nb = k => r.options.filter(o => o.verdict === k).length;
+  const fig = (x, l) => x === null || x === undefined ? '' : `<div><b>${esc(x)}</b><small>${esc(l)}</small></div>`;
+  const pc = v('profil'), alerte = /^\d+$/.test(pc) && r.profil.n !== Number(pc)
+    ? `<p class="alerte">Les réponses ne correspondent plus au profil ${esc(pc)} choisi : le moteur voit le profil ${r.profil.n ? esc(r.profil.n) : 'hors grille'}. Vérifie la classe, le BEPC ou le BAC.</p>` : '';
+  const manque = (r.a_completer || []).length ? `<div class="alerte"><b>À remplir pour un diagnostic complet :</b><ul style="margin:4px 0 0;padding-left:20px">${r.a_completer.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="why" style="margin:4px 0 0">Tant que ces informations manquent, les voies concernées restent « À compléter ». Une matière que tu n'as pas passée au BAC reste vide : les filières qui la demandent restent alors fermées pour toi.</p></div>` : '';
+  $('out').innerHTML = alerte + manque + `<div id="prof"><small>${r.profil.n ? 'Profil ' + esc(r.profil.n) : 'Hors grille'}</small><h2>${esc(r.profil.profil)}</h2>
+<div class="figs">${fig(r.age_au_31_decembre, 'ans au 31 déc. ' + r.annee_reference)}${fig(M.mo, "moyenne d'orientation")}${fig(M.bl, 'bilan littéraire')}${fig(M.bs, 'bilan scientifique')}${fig(M.annuelle, 'moyenne annuelle')}</div></div>
+${r.tableau ? tableauHtml(r.tableau) : etabHtml(r.par_etablissement) + syntheseHtml(r.synthese)}
+${r.tableau ? '' : `<details class="opt"><summary>Détail complet, option par option (${r.options.length})</summary>
+${lectureHtml(r.lecture).replace(' open>', '>')}
+<div class="count">${['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande', 'non', 'ferme'].map(k => `<span><span class="v ${k}">${LBL[k]}</span> ${nb(k)}</span>`).join('')}</div>
+${ouvertes.map(carte).join('')}
+${fermees.length ? `<details class="opt"><summary>Fermées pour ce profil (${fermees.length})</summary><ul>${fermees.map(o => `<li>${esc(o.option)}</li>`).join('')}</ul></details>` : ''}</details>`}`;
+}
+
+const EX = {
+  p3: { profil: '1', classe: '3eme', en_cours: 'oui', bepc: 'oui', date_naissance: '10/05/2011', sexe: 'F', nationalite: 'naissance', redouble: 'non', redouble_3eme: 'non', moyenne_annuelle: '13,2', t1_cf: 12, t2_cf: 13, t3_cf: 13, t1_orth: 12, t2_orth: 12, t3_orth: 12, t1_m: 14, t2_m: 15, t3_m: 15, t1_pc: 13, t2_pc: 14, t3_pc: 14, t1_svt: 13, t2_svt: 13, t3_svt: 14, t1_a: 12, t2_a: 12, t3_a: 13, t1_hg: 12, t2_hg: 12, t3_hg: 12, b_cf: 13, b_orth: 12, b_m: 15, b_pc: 14, b_svt: 14, b_hg: 12, bepc_a_oral: 13, bepc_a_ecrit: 12, apte: 'oui', taille: '1,62' },
+  pTle: { fam1: 'Santé', fam2: 'Informatique, numérique, télécoms', fam3: 'Économie, gestion, commerce, tourisme', profil: '7', classe: 'terminale', en_cours: 'oui', bepc: 'oui', bac: 'D', date_naissance: '04/04/2008', sexe: 'M', nationalite: 'naissance', bac_MATHS: 13, bac_PHYSIQUE: '12,5', bac_SVT: 12, bac_FRANCAIS: 11, bac_ANGLAIS: 12, bac_PHILOSOPHIE: 10, bac_HISTOIRE_GEO: 11, apte: 'oui', taille: '1,74' },
+  pBT: { profil: '16', classe: 'fp3', en_cours: 'oui', bepc: 'oui', bt_cap: 'BT', bt_filiere: 'Comptabilité', date_naissance: '04/04/2006', sexe: 'F', nationalite: 'naissance' },
+  p6: { profil: '6e', classe: '6eme', en_cours: 'oui', date_naissance: '03/03/2014', sexe: 'M', nationalite: 'naissance' },
+  vide: {},
+};
+function remplir(o) {
+  for (const i of ids()) { const el = $(i); el.value = o[i] !== undefined ? String(o[i]) : (el.tagName === 'SELECT' && el.options[0] ? el.options[0].value : ''); }
+  if (!o.fam1 && o !== EX.vide && !o._garder) { $('fam1').value = 'Génie électrique'; $('fam2').value = 'Économie et gestion'; $('fam3').value = 'Génie mécanique'; }
+  calculer();
+}
+function reinitialiser() {
+  niveauChoisi = null; listeOuverte = false; dessinerProfils();
+  etatFam.caseOuverte = null; etatFam.familleOuverte = null; etatEtab.ouvert = null;
+  try { localStorage.removeItem('orimetier-simulateur-v1'); } catch (_) {}
+  remplir(EX.vide);
+  document.getElementById('form').scrollIntoView({ block: 'start' });
+}
+$('reset1').addEventListener('click', reinitialiser);
+$('niv4').addEventListener('click', ev => { const bt = ev.target.closest('[data-niv4]'); if (!bt) return; niveauChoisi = bt.dataset.niv4; listeOuverte = true; montrer(); dessinerProfils(); if ($('profListe').scrollIntoView) $('profListe').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+$('reset2').addEventListener('click', reinitialiser);
+$('date_naissance').addEventListener('input', ev => {
+  const el = ev.target, ch = el.value.replace(/\D/g, '').slice(0, 8);
+  if (ev.inputType && ev.inputType.startsWith('delete')) return;
+  el.value = ch.length > 4 ? `${ch.slice(0, 2)}/${ch.slice(2, 4)}/${ch.slice(4)}` : ch.length > 2 ? `${ch.slice(0, 2)}/${ch.slice(2)}` : ch;
+});
+const verifDate = () => { const t = v('date_naissance'); $('dateErr').hidden = !t || t.length < 10 || !!dateISO(t); };
+$('date_naissance').addEventListener('input', verifDate);
+$('date_naissance').addEventListener('blur', () => { const t = v('date_naissance'); $('dateErr').hidden = !t || !!dateISO(t); });
+const LIEN = window.location.origin + window.location.pathname;
+$('partager').addEventListener('click', () => {
+  const montre = txt => { $('lienPartage').textContent = txt; $('lienPartage').hidden = false; };
+  navigator.clipboard.writeText(LIEN).then(() => { $('partager').textContent = 'Lien copié'; montre('Colle-le dans WhatsApp ou un mail : ' + LIEN); })
+    .catch(() => montre('Copie ce lien : ' + LIEN));
+});
+$('form').addEventListener('input', calculer);
+$('form').addEventListener('change', calculer);
+$('form').addEventListener('submit', ev => ev.preventDefault());
+
+fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error('données introuvables'); return r.json(); }).then(data => {
+  const fams = Object.keys(data.familles_riasec);
+  for (const id of ['fam1', 'fam2', 'fam3']) $(id).innerHTML = '<option value=""></option>' + fams.concat(data.domaines_sup || []).map(f => `<option>${esc(f)}</option>`).join('');
+  { const nrm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const liste = (dip, champ) => { const vu = new Map(); data.formation_pro.filter(x => dip === 'CAP' ? x.diplome === 'CAP' : /BT/.test(x.diplome) && x.diplome !== 'BTS').forEach(x => { const k = nrm(x[champ]); if (!vu.has(k)) vu.set(k, x[champ]); }); return [...vu.values()].sort((a, b) => a.localeCompare(b, 'fr')); };
+    $('bt_filiere').innerHTML = '<option value=""></option>' + liste('CAP', 'filiere').map(f => `<option data-dip="CAP">${esc(f)}</option>`).join('') + liste('BT', 'specialite').map(f => `<option data-dip="BT">${esc(f)}</option>`).join(''); }
+  moteur = window.OrimetierMoteur.createEngine(data);
+  FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
+  $('famCases').addEventListener('click', actionFamille);
+  $('out').addEventListener('click', ev => { const b = ev.target.closest('[data-etab]'); if (!b) return; etatEtab.ouvert = etatEtab.ouvert === b.dataset.etab ? null : b.dataset.etab; calculer(); });
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('orimetier-simulateur-v1') || 'null'); } catch (_) {}
+  if (saved && saved.profil) { saved._garder = true; remplir(saved); } else remplir(EX.vide);
+  const h = (window.location.hash || '').slice(1);
+  if (NIVEAUX.some(n => n[0] === h)) {
+    niveauChoisi = h; listeOuverte = true; montrer(); dessinerProfils();
+    if ($('profListe').scrollIntoView) $('profListe').scrollIntoView({ block: 'start' });
+  }
+}).catch(err => { $('out').innerHTML = `<p class="err">Impossible de charger le moteur : ${esc(err.message)}</p>`; });
+}
+</script>
+</body>
+</html>

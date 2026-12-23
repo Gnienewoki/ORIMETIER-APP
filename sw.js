@@ -13,7 +13,7 @@
 // venus, et déclenche le rechargement automatique (voir "controllerchange"
 // dans bootstrap.js) pour qu'ils récupèrent la nouvelle version sans rien
 // avoir à faire.
-const CACHE_NAME = 'orimetier-shell-v44';
+const CACHE_NAME = 'orimetier-shell-v45';
 
 // Liste exhaustive et vérifiée des fichiers réellement servis par le site
 // (aucune entrée fantôme : un seul 404 dans un cache.addAll classique fait
@@ -29,6 +29,7 @@ const APP_SHELL = [
   './general.html',
   './liens-formation.html',
   './test.html',
+  './simulateur.html',
   './espaces.html',
   // Style
   './style.css',
@@ -43,6 +44,8 @@ const APP_SHELL = [
   './auth.js',
   './bootstrap.js',
   // Données statiques
+  './simulateur/moteur.js',
+  './simulateur/diagnostic-data.json',
   './data-formations.js',
   './data-concours.js',
   './data-riasec.js',

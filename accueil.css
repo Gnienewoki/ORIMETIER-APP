@@ -78,11 +78,43 @@ a:focus-visible{outline:3px solid var(--a-orange);outline-offset:2px;}
   position:relative;max-width:1296px;width:100%;margin:0 auto;
   padding:0 32px 18px;display:flex;justify-content:flex-end;
 }
-.a-phrase{
-  margin:0;max-width:560px;padding:12px 18px;border-radius:10px;
-  background:rgba(15,63,44,.85);border-left:4px solid var(--a-orange);
-  font-size:15px;line-height:1.5;font-weight:600;color:#fff;text-align:left;
+/* Entrée du simulateur : remplace l'ancienne phrase, même place (en bas à droite de
+   l'image), sans cacher le visage ni le badge de l'inspectrice. */
+.a-simu{
+  width:500px;max-width:100%;padding:24px 26px;border-radius:14px;
+  background:rgba(15,63,44,.9);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;
 }
+.a-simu-badge{
+  padding:4px 10px;border-radius:999px;background:#fff3e8;color:#9a4208;
+  font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+}
+.a-simu-titre{margin:0;font-size:28px;line-height:1.2;font-weight:800;}
+.a-simu-texte{margin:0;font-size:16px;line-height:1.45;font-weight:500;color:#e3efe8;}
+.a-simu-btn{
+  margin-top:4px;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;
+  border-radius:999px;background:var(--a-orange);color:#1c1206;font-size:17px;font-weight:800;
+}
+.a-simu-btn:hover{background:#ff8f3d;}
+.a-simu-btn:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+
+/* Bande des niveaux, sous l'image */
+.a-niveaux{background:#fff;border-bottom:1px solid var(--a-bordure);flex-shrink:0;}
+.a-niveaux-in{
+  max-width:1296px;margin:0 auto;padding:22px 32px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;
+}
+.a-niveaux-tete{margin:0 8px 0 0;display:flex;flex-direction:column;gap:2px;}
+.a-niveaux-tete b{font-size:16px;font-weight:800;color:var(--a-vert);}
+.a-niveaux-tete span{font-size:13px;color:var(--a-gris);}
+.a-niveaux-liste{display:flex;flex-wrap:wrap;gap:10px;}
+.a-niveaux-liste a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;
+  border-radius:12px;border:2px solid var(--a-vert);color:var(--a-vert);background:#fff;
+  font-size:15.5px;font-weight:700;
+}
+.a-niveaux-liste a:hover{border-color:var(--a-orange);color:var(--a-orange-texte);}
+.a-niveaux-liste a.a-niveau-autre{border-style:dashed;border-color:var(--a-orange-texte);color:#9a4208;}
 
 /* ---------------- Pied de page ----------------
    Masqué sur ordinateur, où l'image remplit déjà l'écran. */
@@ -94,8 +126,17 @@ a:focus-visible{outline:3px solid var(--a-orange);outline-offset:2px;}
 @media (max-width:900px){
   .a-bandeau{display:block;flex:0 0 auto;min-height:0;}
   .a-bandeau img{position:static;height:auto;aspect-ratio:3 / 2;}
-  .a-phrase-in{padding:14px 16px 20px;justify-content:flex-start;}
-  .a-phrase{max-width:none;}
+  .a-phrase-in{padding:16px 16px 26px;justify-content:flex-start;}
+  /* Sous l'image, le bandeau vert sert de fond à l'encadré. */
+  .a-simu{width:auto;flex:1;padding:0;gap:10px;background:transparent;box-shadow:none;border-radius:0;}
+  .a-simu-titre{font-size:21px;line-height:1.25;}
+  .a-simu-texte{font-size:14.5px;}
+  .a-simu-btn{align-self:stretch;justify-content:center;font-size:16.5px;}
+  .a-niveaux{background:transparent;border-bottom:0;}
+  .a-niveaux-in{padding:14px 16px 20px;flex-direction:column;align-items:stretch;gap:10px;}
+  .a-niveaux-tete span{display:none;}
+  .a-niveaux-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .a-niveaux-liste a{padding:0 8px;font-size:14.5px;text-align:center;}
   /* flex:1 : le pied de page occupe l'espace laissé libre sous l'image et la phrase. */
   .a-pied{
     display:flex;flex:1 0 auto;align-items:flex-end;justify-content:center;
@@ -107,5 +148,5 @@ a:focus-visible{outline:3px solid var(--a-orange);outline-offset:2px;}
   .a-entete-in{padding:12px 16px;}
   .a-nom{font-size:23px;}
   .a-menu a{padding:7px 11px;font-size:13px;}
-  .a-phrase{font-size:14.5px;padding:11px 14px;}
+
 }
