@@ -489,6 +489,13 @@ async function espEtabRegister(){
       document.getElementById('esp-etab-error').innerHTML = '<p class="esp-error">' + ESP_MDP_TROP_COURT_MSG + '</p>';
       return;
     }
+    // Anti-robots : 3 demandes par heure et 10 par jour depuis une même connexion internet.
+    if(msg.startsWith('TROP_DE_DEMANDES:')){
+      const m = msg.match(/(\d+)\s*minute/);
+      document.getElementById('esp-etab-error').innerHTML = '<p class="esp-error">Trop de demandes d\'inscription depuis cette connexion internet. Réessayez dans '
+        + (m ? espAntiRobotsDelai(Number(m[1]) * 60) : 'quelques minutes') + '.</p>';
+      return;
+    }
     document.getElementById('esp-etab-error').innerHTML = '<p class="esp-error">' + escapeHtml("Erreur lors de l'inscription : " + msg) + '</p>';
     return;
   }
@@ -512,6 +519,11 @@ async function espEtabLogin(){
     ouverture = await espEtabSessionOpenRPC(email, pass);
   } catch(e){
     document.getElementById('esp-etab-error').innerHTML = '<p class="esp-error">Erreur de connexion : ' + escapeHtml(e.message) + '</p>';
+    return;
+  }
+  // Trop d'essais ratés (anti-robots) : pause imposée par le serveur.
+  if(ouverture && ouverture.bloque){
+    document.getElementById('esp-etab-error').innerHTML = '<p class="esp-error">Trop d\'essais de connexion. Réessayez dans ' + espAntiRobotsDelai(ouverture.reessayer_dans_s) + '.</p>';
     return;
   }
   if(!ouverture || !ouverture.token){

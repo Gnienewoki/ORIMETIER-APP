@@ -108,6 +108,10 @@ async function espInspecteurLogin(){
     document.getElementById('esp-insp-error').innerHTML = '<p class="esp-error">Téléphone ou mot de passe incorrect.</p>';
     return;
   }
+  if(ouverture.bloque){
+    document.getElementById('esp-insp-error').innerHTML = '<p class="esp-error">Trop d\'essais de connexion. Réessaie dans ' + espAntiRobotsDelai(ouverture.reessayer_dans_s) + '.</p>';
+    return;
+  }
   if(ouverture.banni){
     document.getElementById('esp-insp-error').innerHTML = '<p class="esp-error">Ce compte a été suspendu par l\'administration. Contacte l\'administrateur de la plateforme pour plus d\'informations.</p>';
     return;

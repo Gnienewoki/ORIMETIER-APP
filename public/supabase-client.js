@@ -210,7 +210,20 @@ const ESP_INSP_REGISTER_ERREURS = {
   TEL_DEJA_UTILISE: 'Un compte existe déjà avec ce numéro de téléphone.',
   EMAIL_DEJA_UTILISE: 'Un compte existe déjà avec cette adresse e-mail.',
   ID_DEJA_UTILISE: 'Identifiant de compte déjà utilisé, réessaie.',
+  TROP_DE_DEMANDES: 'Trop de demandes d\'inscription depuis cette connexion internet. Réessaie plus tard.',
 };
+// ---------------- Anti-robots (limites d'essais côté serveur) ----------------
+// Connexion bloquée : *_session_open renvoie {bloque:true, reessayer_dans_s, message} ;
+// inscription bloquée : {ok:false, erreur:'TROP_DE_DEMANDES', reessayer_dans_s} (inspecteur) ou
+// erreur « TROP_DE_DEMANDES: … » (établissement). Le délai est recalculé ici pour le message.
+function espAntiRobotsMinutes(secondes){
+  const s = Number(secondes);
+  return (isFinite(s) && s > 0) ? Math.max(1, Math.ceil(s / 60)) : 15;
+}
+function espAntiRobotsDelai(secondes){
+  const m = espAntiRobotsMinutes(secondes);
+  return m + ' minute' + (m > 1 ? 's' : '');
+}
 async function espInsertInspecteur(row){
   const { data, error } = await supabaseClient.rpc('inspecteur_register', {
     p_id: row.id, p_nom: row.nom, p_prenoms: row.prenoms, p_fonction: row.fonction, p_cio: row.cio,
@@ -219,7 +232,10 @@ async function espInsertInspecteur(row){
   if(error){ throw error; }
   if(!data || !data.ok){
     const code = (data && data.erreur) || 'REPONSE_VIDE';
-    const e = new Error(ESP_INSP_REGISTER_ERREURS[code] || 'Inscription refusée par le serveur.');
+    const message = code === 'TROP_DE_DEMANDES'
+      ? 'Trop de demandes d\'inscription depuis cette connexion internet. Réessaie dans ' + espAntiRobotsDelai(data.reessayer_dans_s) + '.'
+      : ESP_INSP_REGISTER_ERREURS[code];
+    const e = new Error(message || 'Inscription refusée par le serveur.');
     e.espErreur = code;
     throw e;
   }

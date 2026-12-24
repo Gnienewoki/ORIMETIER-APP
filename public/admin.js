@@ -29,6 +29,11 @@ async function espAdminLogin(){
     document.getElementById('esp-admin-error').innerHTML = '<p class="esp-error">Erreur de connexion : ' + escapeHtml(e.message) + '</p>';
     return;
   }
+  // Trop d'essais ratés (anti-robots) : pause imposée par le serveur.
+  if(ouverture && ouverture.bloque){
+    document.getElementById('esp-admin-error').innerHTML = '<p class="esp-error">Trop d\'essais de connexion. Réessaie dans ' + espAntiRobotsDelai(ouverture.reessayer_dans_s) + '.</p>';
+    return;
+  }
   // Même message pour un e-mail inconnu, un mauvais mot de passe ou un compte désactivé :
   // le serveur ne les distingue pas.
   if(!ouverture || !ouverture.token){
