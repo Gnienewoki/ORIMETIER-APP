@@ -384,33 +384,37 @@ const ihbFmt = x => x.toFixed(2).replace('.', ',');
 //  - ISTC : notes du BAC ≥ 13 dans au moins 3 matières parmi français, anglais, LV2, maths, physique-chimie.
 const GE_SITE = { INPHB: ['https://inphb.edu.ci', 'inphb.edu.ci'], ESATIC: ['https://esatic.ci', 'esatic.ci'], ISTC: ['https://www.istcpolytechnique.ci', 'istcpolytechnique.ci'] };
 const R13_SEUIL = 13, R13_SCI = ['MATHS', 'PHYSIQUE', 'SVT'], R13_ISTC = ['FRANCAIS', 'ANGLAIS', 'LV2', 'MATHS', 'PHYSIQUE'];
+// 25 déc. 12:40 (sa décision) : séries E et F → maths et physique-chimie ; LSA en A1/A2 → français, anglais et maths.
+const r13Sci = serie => /^(E|F\d)$/.test(serie) ? ['MATHS', 'PHYSIQUE'] : /^A[12]$/.test(serie) ? ['FRANCAIS', 'ANGLAIS', 'MATHS'] : R13_SCI;
+const r13Liste = L => L.map(m => R13_NOM[m]).join(L.length > 2 ? ', ' : ' et ').replace(/, ([^,]+)$/, ' et $1');
 const R13_NOM = { MATHS: 'maths', PHYSIQUE: 'physique-chimie', SVT: 'SVT', FRANCAIS: 'français', ANGLAIS: 'anglais', LV2: 'LV2' };
 let ihbDernierR = null;
 const geOuvertes = (R, test) => { const ge = R && (R.options || []).find(o => /^Grandes écoles/.test(o.option)); return ((ge && ge.filieres) || []).filter(f => VISIBLES.includes(f.verdict) && test(f)); };
 const r13Inphb = R => geOuvertes(R, f => f.ecole === 'ESCPE' || (f.ecole === 'EPGE' && (/^LSA\b/.test(f.filiere) || /MP2I/.test(f.filiere))));
 const r13Nom = f => f.ecole === 'EPGE' && /MP2I/.test(f.filiere) ? 'EPGE : MP2I, MPI' : `${f.ecole} : ${f.filiere}`;
 const geLien = k => `<a href="${GE_SITE[k][0]}" target="_blank" rel="noopener">${GE_SITE[k][1]}</a>`;
-const ihbMatieres = (serie, R) => { const I = window.OrimetierInphb, l = I.matieresPour(serie).slice(); if (r13Inphb(R).length) for (const m of R13_SCI) if (!l.includes(m)) l.push(m); const o = ['MATHS', 'PHYSIQUE', 'SVT', 'MT', 'ECO', 'FRANCAIS', 'ANGLAIS']; return l.sort((a, b) => o.indexOf(a) - o.indexOf(b)); };
+const ihbMatieres = (serie, R) => { const I = window.OrimetierInphb, l = I.matieresPour(serie).slice(); if (r13Inphb(R).length) for (const m of r13Sci(serie)) if (!l.includes(m)) l.push(m); const o = ['MATHS', 'PHYSIQUE', 'SVT', 'MT', 'ECO', 'FRANCAIS', 'ANGLAIS']; return l.sort((a, b) => o.indexOf(a) - o.indexOf(b)); };
 const ihbMatNom = m => m === 'PHYSIQUE' ? 'Physique-chimie' : window.OrimetierInphb.MATIERES[m];
 function r13InphbHtml(R, notes) {
   const L = r13Inphb(R); if (!L.length) return '';
-  const I = window.OrimetierInphb, M = {}; for (const m of R13_SCI) M[m] = I.mgm(notes[m]);
-  const manque = R13_SCI.filter(m => M[m] === null);
+  const I = window.OrimetierInphb, S = r13Sci(v('bac')), M = {}; for (const m of S) M[m] = I.mgm(notes[m]);
+  const manque = S.filter(m => M[m] === null);
   const verdict = manque.length ? `<span class="why">Il manque : ${esc(manque.map(m => ihbMatNom(m)).join(', '))}</span>`
-    : `<span class="ihb-mg">${R13_SCI.map(m => `${R13_NOM[m]} ${ihbFmt(M[m])}`).join(' · ')}</span>` + (R13_SCI.every(m => M[m] >= R13_SEUIL)
+    : `<span class="ihb-mg">${S.map(m => `${R13_NOM[m]} ${ihbFmt(M[m])}`).join(' · ')}</span>` + (S.every(m => M[m] >= R13_SEUIL)
       ? `<span class="ihb-ok">Tu pourrais être éligible. Prends attache avec l'école pour postuler : ${geLien('INPHB')}</span>`
-      : `<span class="why">Il faut au moins 13 en maths, physique-chimie et SVT pour te le suggérer.</span>`);
-  return `<p class="hint" style="margin-top:12px">Autres filières de l'INP-HB</p><p class="why" style="margin:0 0 4px">Ton Excel ne les calcule pas : on regarde tes moyennes de maths, physique-chimie et SVT (classe + BAC).</p><ul class="sub ihb-r13"><li>${L.map(f => `<b>${esc(r13Nom(f))}</b>`).join('<br>')}${verdict}</li></ul>`;
+      : `<span class="why">Il faut au moins 13 en ${r13Liste(S)} pour te le suggérer.</span>`);
+  return `<p class="hint" style="margin-top:12px">Autres filières de l'INP-HB</p><p class="why" style="margin:0 0 4px">Ton Excel ne les calcule pas : on regarde tes moyennes de ${r13Liste(S)} (classe + BAC).</p><ul class="sub ihb-r13"><li>${L.map(f => `<b>${esc(r13Nom(f))}</b>`).join('<br>')}${verdict}</li></ul>`;
 }
 function r13BacHtml(R) {
   const bac = m => ihbNum(v('bac_' + m)), out = [];
   const esa = geOuvertes(R, f => f.ecole === 'ESATIC');
   if (esa.length) {
-    const manque = R13_SCI.filter(m => bac(m) === null);
-    const ok = !manque.length && R13_SCI.every(m => bac(m) >= R13_SEUIL);
+    const S = /^(E|F\d)$/.test(v('bac')) ? ['MATHS', 'PHYSIQUE'] : R13_SCI;
+    const manque = S.filter(m => bac(m) === null);
+    const ok = !manque.length && S.every(m => bac(m) >= R13_SEUIL);
     out.push(`<li><span class="ihb-cy">ESATIC</span>${esa.map(f => `<b>${esc(f.filiere)}</b>`).join('<br>')}` + (manque.length ? `<span class="why">Il manque tes notes du BAC : ${esc(manque.map(m => R13_NOM[m]).join(', '))}</span>`
       : ok ? `<span class="ihb-ok">Tu pourrais être éligible au concours de l'ESATIC. Renseigne-toi auprès de l'école : ${geLien('ESATIC')}</span>`
-      : `<span class="why">Il faut au moins 13 au BAC en maths, physique-chimie et SVT pour te le suggérer.</span>`) + '</li>');
+      : `<span class="why">Il faut au moins 13 au BAC en ${r13Liste(S)} pour te le suggérer.</span>`) + '</li>');
   }
   const ist = geOuvertes(R, f => f.ecole === 'ISTC Polytechnique');
   if (ist.length) {
