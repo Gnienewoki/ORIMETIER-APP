@@ -220,6 +220,45 @@ const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 
 // 25 déc. (sa décision) : LV1 = anglais (déjà demandé) et une seule LV2 (allemand ou espagnol) : plus de champs LV1, ALLEMAND, ESPAGNOL.
 const BAC2 = ['LV2', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
 // Le moteur garde ses matières : LV1 prend la note d'anglais, ALLEMAND et ESPAGNOL prennent la note de LV2.
+// 25 déc. (sa demande) : chaque sigle des résultats est suivi de sa signification, à sa première apparition.
+// Seuls les sigles vérifiés sont ici (DASI, RTEL, TWIN, DETTM non confirmés : laissés seuls).
+const SIGLES = {
+  BAC: 'Baccalauréat', BEPC: "Brevet d'Études du Premier Cycle", BTS: 'Brevet de Technicien Supérieur', BT: 'Brevet de Technicien', CAP: "Certificat d'Aptitude Professionnelle",
+  'INP-HB': 'Institut National Polytechnique Félix Houphouët-Boigny', ESCAE: "École Supérieure du Commerce et d'Administration des Entreprises", ESI: "École Supérieure d'Industrie",
+  ESTP: 'École Supérieure des Travaux Publics', ESMG: 'École Supérieure des Mines et de Géologie', ESCPE: "École Supérieure de Chimie, Pétrole et de l'Énergie", ESA: "École Supérieure d'Agronomie",
+  ESAS: "École Supérieure de l'Aéronautique et du Spatial", EPGE: 'École Préparatoire aux Grandes Écoles', CPGE: 'Classes Préparatoires aux Grandes Écoles',
+  ESATIC: "École Supérieure Africaine des Technologies de l'Information et de la Communication", ISTC: 'Institut des Sciences et Techniques de la Communication',
+  BCPST: 'Biologie, Chimie, Physique et Sciences de la Terre', ECG: 'Économique et Commerciale voie Générale', PCSI: "Physique, Chimie et Sciences de l'Ingénieur",
+  PSI: "Physique et Sciences de l'Ingénieur", MPSI: "Mathématiques, Physique et Sciences de l'Ingénieur", MP2I: "Mathématiques, Physique, Ingénierie et Informatique",
+  MPI: 'Mathématiques, Physique et Informatique', LSA: 'Littéraire et Scientifique Appliqués',
+  UFHB: 'Université Félix Houphouët-Boigny', UAO: 'Université Alassane Ouattara', UNA: 'Université Nangui Abrogoua', UJLOG: 'Université Jean Lorougnon Guédé',
+  UPGC: 'Université Peleforo Gon Coulibaly', USP: 'Université de San Pedro', UBOND: 'Université de Bondoukou', UMAN: 'Université de Man', UVCI: 'Université Virtuelle de Côte d\'Ivoire', UFR: 'Unité de Formation et de Recherche',
+  ENA: "École Nationale d'Administration", INFJ: 'Institut National de Formation Judiciaire', CAFOP: "Centre d'Animation et de Formation Pédagogique", INFS: 'Institut National de Formation Sociale',
+  INSAAC: "Institut National Supérieur des Arts et de l'Action Culturelle", INFAS: 'Institut National de Formation des Agents de Santé', ENP: 'École Nationale de Police',
+  ENSEA: "École Nationale Supérieure de Statistique et d'Économie Appliquée", CME: "Centre des Métiers de l'Électricité", ARSTM: 'Académie Régionale des Sciences et Techniques de la Mer',
+  ESTM: 'École Supérieure des Transports Maritimes', DIMAMP: "Diplôme d'Ingénieur de Management des Activités Maritimes et Portuaires", ESN: 'École Supérieure de Navigation',
+  INJS: 'Institut National de la Jeunesse et des Sports', ENSAU: "École Nationale Supérieure d'Architecture et d'Urbanisme", EAMAU: "École Africaine des Métiers de l'Architecture et de l'Urbanisme",
+  EAMAC: "École Africaine de la Météorologie et de l'Aviation Civile", IAI: "Institut Africain d'Informatique", EISMV: 'École Inter-États des Sciences et Médecine Vétérinaires',
+  EGN: 'École de Gendarmerie Nationale', INFPA: 'Institut National de Formation Professionnelle Agricole', ENSOA: "École Nationale des Sous-Officiers d'Active",
+  CTAA: 'Centre Technique des Arts Appliqués', CRAMA: "Conservatoire Régional des Arts et Métiers d'Abengourou", LEA: "Lycée d'Enseignement Artistique"
+};
+const SIGLE_RE = new RegExp('(^|[^A-Za-zÀ-ÿ0-9-])(' + Object.keys(SIGLES).sort((a, b) => b.length - a.length).map(k => k.replace('-', '\\-')).join('|') + ')(?![A-Za-zÀ-ÿ0-9-])', 'g');
+function siglesDeplies(root) {
+  const vus = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('script,style,select,option,input,a,summary,label,.v') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const L = []; while (w.nextNode()) L.push(w.currentNode);
+  for (const n of L) {
+    const t = n.nodeValue; let out = '', i = 0, chg = false; SIGLE_RE.lastIndex = 0; let m;
+    while ((m = SIGLE_RE.exec(t))) {
+      const k = m[2], fin = m.index + m[0].length, sens = SIGLES[k];
+      if (vus.has(k)) continue; vus.add(k);
+      if (t.toLowerCase().includes(sens.toLowerCase())) continue; // déjà expliqué
+      if (/^\s\(/.test(t.slice(fin)) && !/\(\s*$/.test(t.slice(0, m.index + m[1].length))) { out += t.slice(i, fin) + ', ' + sens; i = fin; chg = true; continue; } // « CAP (lycées…) » → « CAP, Certificat … (lycées…) »
+      if (/\(\s*$/.test(t.slice(0, m.index + m[1].length)) && /^\s*\)/.test(t.slice(fin))) { out += t.slice(i, fin) + ', ' + sens; i = fin; chg = true; continue; } // « (UFHB) » → « (UFHB, Université …) »
+      out += t.slice(i, fin) + ' (' + sens + ')'; i = fin; chg = true;
+    }
+    if (chg) n.nodeValue = out + t.slice(i);
+  }
+}
 // 25 déc. 13:08 : la note de LV2 n'ouvre que les filières de la langue choisie (« Ta LV2 »).
 const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; const lg = v('bac_lv2_langue'); if (nb.LV2 !== undefined && lg === 'allemand') nb.ALLEMAND = nb.LV2; if (nb.LV2 !== undefined && lg === 'espagnol') nb.ESPAGNOL = nb.LV2; return nb; };
 // Même chose à l'affichage des notes manquantes : « allemand », « espagnol » → LV2, « LV1 » → anglais.
@@ -626,6 +665,7 @@ ${lectureHtml(r.lecture).replace(' open>', '>')}
 ${ouvertes.map(carte).join('')}
 ${fermees.length ? `<details class="opt"><summary>Fermées pour ce profil (${fermees.length})</summary><ul>${fermees.map(o => `<li>${esc(o.option)}</li>`).join('')}</ul></details>` : ''}</details>`}`;
   $('out').innerHTML = notesLib($('out').innerHTML);
+  if (!window.__sansSigles) siglesDeplies($('out')); // __sansSigles : seulement pour les tests de parité avec la page de référence
   ihbFormMaj(r);
 }
 
