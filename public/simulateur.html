@@ -220,9 +220,10 @@ const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 
 // 25 déc. (sa décision) : LV1 = anglais (déjà demandé) et une seule LV2 (allemand ou espagnol) : plus de champs LV1, ALLEMAND, ESPAGNOL.
 const BAC2 = ['LV2', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
 // Le moteur garde ses matières : LV1 prend la note d'anglais, ALLEMAND et ESPAGNOL prennent la note de LV2.
-const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; if (nb.LV2 !== undefined) { nb.ALLEMAND = nb.LV2; nb.ESPAGNOL = nb.LV2; } return nb; };
+// 25 déc. 13:08 : la note de LV2 n'ouvre que les filières de la langue choisie (« Ta LV2 »).
+const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; const lg = v('bac_lv2_langue'); if (nb.LV2 !== undefined && lg === 'allemand') nb.ALLEMAND = nb.LV2; if (nb.LV2 !== undefined && lg === 'espagnol') nb.ESPAGNOL = nb.LV2; return nb; };
 // Même chose à l'affichage des notes manquantes : « allemand », « espagnol » → LV2, « LV1 » → anglais.
-const notesLib = h => h.replace(/((?:notes à saisir|Notes à remplir) : )([^)<.]+)/g, (t, a, l) => { const vu = new Set(), out = []; for (const x of l.split(', ')) { const y = /^(allemand|espagnol)$/i.test(x) ? 'LV2' : x === 'LV1' ? (/^Notes/.test(a) ? 'Anglais' : 'anglais') : x; const k = y.toLowerCase(); if (!vu.has(k)) { vu.add(k); out.push(y); } } return a + out.join(', '); });
+const notesLib = h => h.replace(/((?:notes à saisir|Notes à remplir) : )([^)<.]+)/g, (t, a, l) => { const vu = new Set(), out = []; for (const x of l.split(', ')) { const y = /^(allemand|espagnol)$/i.test(x) ? `LV2 (${x.toLowerCase()})` : x === 'LV1' ? (/^Notes/.test(a) ? 'Anglais' : 'anglais') : x; const k = y.toLowerCase(); if (!vu.has(k)) { vu.add(k); out.push(y); } } return a + out.join(', '); });
 const BT = ['MATHS', 'FRANCAIS', 'ANGLAIS', 'PHYSIQUE', 'SVT'];
 const nom = k => k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
 const LBL = { oui: 'Oui', oui_concours: 'Oui, soumis à concours', oui_condition: 'Oui, soumis à condition', a_completer: 'À compléter', non_recommande: 'Déconseillé', non: 'Non', ferme: 'Fermé' };
@@ -232,7 +233,7 @@ const RANG = { oui: 0, oui_concours: 0, oui_condition: 1, a_completer: 2, non_re
 $('n3').innerHTML = M3.map(([k, l]) => `<tr><td>${l}</td>${[1, 2, 3].map(t => `<td><input id="t${t}_${k}" class="note" inputmode="decimal" maxlength="5" aria-label="${l} T${t}"></td>`).join('')}<td>${k === 'a' ? '<span class="why">plus bas</span>' : `<input id="b_${k}" class="note" inputmode="decimal" maxlength="5" aria-label="${l} BEPC">`}</td></tr>`).join('');
 const champ = (p, k) => `<label>${nom(k)}<input id="${p}${k}" class="note" inputmode="decimal" maxlength="5"></label>`;
 $('nbacG').innerHTML = BAC1.map(k => champ('bac_', k)).join('');
-$('nbacX').innerHTML = BAC2.map(k => champ('bac_', k)).join('');
+$('nbacX').innerHTML = BAC2.map(k => champ('bac_', k) + (k === 'LV2' ? '<label>Ta LV2<select id="bac_lv2_langue"><option value="">Choisis</option><option value="allemand">Allemand</option><option value="espagnol">Espagnol</option></select></label>' : '')).join('');
 $('nbt').innerHTML = BT.map(k => champ('bt_', k)).join('');
 
 const ids = () => [...document.querySelectorAll('#form input,#form select')].map(x => x.id).filter(Boolean); // les saisies INP-HB (sans id) ont leur propre sauvegarde
