@@ -114,6 +114,8 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 .ihb{margin:6px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
 .ihb .notes input{width:64px}
 .ihb-res li{flex-direction:column;align-items:flex-start;gap:2px}
+.ihb-cy{font-size:12px;font-weight:700;color:var(--orT);text-transform:uppercase;letter-spacing:.03em}
+.ihb-cf{font-size:12px;color:var(--mute)}
 .ihb-mg{font-weight:800;font-size:18px;color:var(--vert)}
 .ihb-ok{font-weight:700;color:var(--ok)}
 .voir-detail{display:inline-flex;flex-direction:row;gap:10px;align-items:center;margin:6px 0 12px;padding:8px 14px;border:2px solid var(--or);border-radius:999px;background:#fff3e8;color:#5a2a05;font-weight:700;font-size:15px;cursor:pointer}
@@ -380,7 +382,7 @@ function ihbResHtml() {
   const I = window.OrimetierInphb, serie = v('bac'), notes = {};
   for (const m of I.matieresPour(serie)) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
   const R = I.calculer(serie, notes);
-  return `<ul class="sub ihb-res">${R.map(r => `<li><span><b>${esc(r.nom)}</b>${r.confirmer ? '<span class="acc">nom à confirmer sur le communiqué officiel</span>' : ''}<span class="why">${esc(r.cycle)}</span></span>`
+  return `<ul class="sub ihb-res">${R.map(r => `<li><span class="ihb-cy">${esc(r.cycle)}</span><b>${esc(r.nom)}</b>${r.confirmer ? '<span class="ihb-cf">Nom à confirmer sur le communiqué officiel.</span>' : ''}`
     + (r.mg === null ? `<span class="why">Il manque : ${esc(r.manque.map(m => I.MATIERES[m]).join(', '))}</span>`
       : `<span class="ihb-mg">${ihbFmt(r.mg)}/20</span>${r.conseil ? `<span class="ihb-ok">Tu peux postuler au concours ${esc(r.sigle)} de l'INP-HB.</span>` : ''}`) + '</li>').join('')}</ul>`;
 }
