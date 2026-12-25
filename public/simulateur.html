@@ -378,6 +378,15 @@ const ihbEligible = () => window.OrimetierInphb && v('classe') === 'terminale' &
 const ihbNum = x => { const t = String(x ?? '').trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
 const ihbVal = (m, k) => { const x = (etatInphb.notes[m] || {})[k]; if (x !== undefined && x !== '') return x; return k === 'bac' && IHB_BAC[m] ? v(IHB_BAC[m]) : ''; };
 const ihbFmt = x => x.toFixed(2).replace('.', ',');
+// Filières de grandes écoles que le calcul INP-HB ne couvre pas encore : accès selon la série seulement.
+const ihbSansCalcul = f => ['ESCPE', 'ESATIC', 'ISTC Polytechnique'].includes(f.ecole) || (f.ecole === 'EPGE' && /^LSA\b/.test(f.filiere));
+const ihbNomSansCalcul = f => f.ecole === 'EPGE' && /MP2I/.test(f.filiere) ? 'EPGE : MP2I, MPI, MP (seule la MPSI est calculée)' : `${f.ecole} : ${f.filiere}`;
+function ihbSansCalculHtml(R) {
+  const ge = R && (R.options || []).find(o => /^Grandes écoles/.test(o.option));
+  const L = ((ge && ge.filieres) || []).filter(f => VISIBLES.includes(f.verdict) && (ihbSansCalcul(f) || (f.ecole === 'EPGE' && /MP2I/.test(f.filiere))));
+  if (!L.length) return '';
+  return `<p class="hint" style="margin-top:12px">Sans calcul pour l'instant</p><p class="why" style="margin:0 0 4px">Ta série donne accès à ces filières. Renseigne-toi sur le communiqué du concours.</p><ul class="sub">${L.map(f => `<li>${esc(ihbNomSansCalcul(f))}</li>`).join('')}</ul>`;
+}
 function ihbResHtml() {
   const I = window.OrimetierInphb, serie = v('bac'), notes = {};
   for (const m of I.matieresPour(serie)) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
@@ -386,19 +395,20 @@ function ihbResHtml() {
     + (r.mg === null ? `<span class="why">Il manque : ${esc(r.manque.map(m => I.MATIERES[m]).join(', '))}</span>`
       : `<span class="ihb-mg">${ihbFmt(r.mg)}/20</span>${r.conseil ? `<span class="ihb-ok">Tu peux postuler au concours ${esc(r.sigle)} de l'INP-HB.</span>` : ''}`) + '</li>').join('')}</ul>`;
 }
-function inphbHtml() {
+function inphbHtml(R) {
   if (!ihbEligible()) return '';
   const I = window.OrimetierInphb, serie = v('bac'), C = I.concoursPour(serie);
   const tete = '<p class="hint">Ta moyenne de dossier INP-HB</p>';
-  if (!C.length) return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p></div>`;
+  if (!C.length) return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p>${etatEtab.payant ? ihbSansCalculHtml(R) : ''}</div>`;
   if (!etatEtab.payant) return `<div class="ihb">${tete}<p class="res" style="font-size:14px;margin:0 0 4px">${C.length} concours INP-HB ${C.length > 1 ? 'sont ouverts' : 'est ouvert'} à ta série ${esc(serie)}.</p><p class="why" style="margin:0 0 10px">Le calcul de ta moyenne pour chaque concours, avec le conseil de postuler, est dans le diagnostic complet (payant).</p></div>`;
   const lignes = I.matieresPour(serie).map(m => `<tr><th>${esc(I.MATIERES[m])}</th>${IHB_COL.map(([k, l]) => `<td><input class="note ihb-in" inputmode="decimal" maxlength="5" data-m="${m}" data-k="${k}" aria-label="${esc(I.MATIERES[m] + ' ' + l)}" value="${esc(ihbVal(m, k))}"></td>`).join('')}</tr>`).join('');
   return `<div class="ihb">${tete}<p class="why" style="margin:0 0 6px">Tape tes moyennes annuelles de 2nde, 1ère et Terminale, et tes notes du BAC, sur 20. À partir de ${I.SEUIL} de moyenne, tu peux postuler au concours.</p>
 <div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${IHB_COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div>
 <div id="ihbRes">${ihbResHtml()}</div>
+${ihbSansCalculHtml(R)}
 <details><summary>Comment c'est calculé</summary><p class="why">Par matière : moyenne de classe = (2nde × 2 + 1ère × 3 + Tle × 5) ÷ 10, puis moyenne de la matière = (moyenne de classe + note du BAC × 3) ÷ 4. Chaque concours fait ensuite sa propre moyenne de ces matières, avec ses coefficients.</p></details></div>`;
 }
-function etabHtml(P) {
+function etabHtml(P, R) {
   etatEtab.actif = !!P; // 18 déc. : sans bloc par établissement (BT), la fiche grandes écoles montre ses écoles
   if (!P) return '';
   const E = P.etablissements, pay = etatEtab.payant;
@@ -415,7 +425,7 @@ function etabHtml(P) {
   return `<div class="syn"><h2 class="t">Tes options par établissement</h2>
 <label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 <p class="hint">Universités publiques</p>${groupe('Université publique')}
-<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}${inphbHtml()}
+<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}${inphbHtml(R)}
 <p class="hint">Établissements privés recommandés${pay ? '' : ' (payant)'}</p>${prives}</div>`;
 }
 let FAMS = [], FAMS_FP = [], FAMS_SUP = [];
@@ -548,7 +558,7 @@ function calculer() {
   const manque = (r.a_completer || []).length ? `<div class="alerte"><b>À remplir pour un diagnostic complet :</b><ul style="margin:4px 0 0;padding-left:20px">${r.a_completer.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="why" style="margin:4px 0 0">Tant que ces informations manquent, les voies concernées restent « À compléter ». Une matière que tu n'as pas passée au BAC reste vide : les filières qui la demandent restent alors fermées pour toi.</p></div>` : '';
   $('out').innerHTML = alerte + manque + `<div id="prof"><small>${r.profil.n ? 'Profil ' + esc(r.profil.n) : 'Hors grille'}</small><h2>${esc(r.profil.profil)}</h2>
 <div class="figs">${fig(r.age_au_31_decembre, 'ans au 31 déc. ' + r.annee_reference)}${fig(M.mo, "moyenne d'orientation")}${fig(M.bl, 'bilan littéraire')}${fig(M.bs, 'bilan scientifique')}${fig(M.annuelle, 'moyenne annuelle')}</div></div>
-${r.tableau ? tableauHtml(r.tableau) + inphbHtml() : etabHtml(r.par_etablissement) + (r.par_etablissement ? '' : inphbHtml()) + syntheseHtml(r.synthese)}
+${r.tableau ? tableauHtml(r.tableau) + inphbHtml(r) : etabHtml(r.par_etablissement, r) + (r.par_etablissement ? '' : inphbHtml(r)) + syntheseHtml(r.synthese)}
 ${r.tableau ? '' : `<details class="opt"><summary>Détail complet, option par option (${r.options.length})</summary>
 ${lectureHtml(r.lecture).replace(' open>', '>')}
 <div class="count">${['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande', 'non', 'ferme'].map(k => `<span><span class="v ${k}">${LBL[k]}</span> ${nb(k)}</span>`).join('')}</div>
@@ -603,6 +613,9 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
   { const nrm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const liste = (dip, champ) => { const vu = new Map(); data.formation_pro.filter(x => dip === 'CAP' ? x.diplome === 'CAP' : /BT/.test(x.diplome) && x.diplome !== 'BTS').forEach(x => { const k = nrm(x[champ]); if (!vu.has(k)) vu.set(k, x[champ]); }); return [...vu.values()].sort((a, b) => a.localeCompare(b, 'fr')); };
     $('bt_filiere').innerHTML = '<option value=""></option>' + liste('CAP', 'filiere').map(f => `<option data-dip="CAP">${esc(f)}</option>`).join('') + liste('BT', 'specialite').map(f => `<option data-dip="BT">${esc(f)}</option>`).join(''); }
+  // 25 déc. (sa décision) : plus de règle « 12 par matière au BAC » pour les grandes écoles publiques. Le moteur ne vérifie plus que la série, l'âge et le BT ;
+  // le conseil de postuler vient du calcul INP-HB (simulateur/inphb.js). Les fichiers moteur.js et diagnostic-data.json restent tels quels.
+  for (const g of data.grandes_ecoles || []) g.matieres_selection = [];
   moteur = window.OrimetierMoteur.createEngine(data);
   FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
   $('famCases').addEventListener('click', actionFamille);
