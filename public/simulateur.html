@@ -111,6 +111,11 @@ table{border-collapse:collapse;width:100%}
 details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
 pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-height:420px;overflow:auto}
 .err{color:var(--no);font-weight:600}
+.ihb{margin:6px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+.ihb .notes input{width:64px}
+.ihb-res li{flex-direction:column;align-items:flex-start;gap:2px}
+.ihb-mg{font-weight:800;font-size:18px;color:var(--vert)}
+.ihb-ok{font-weight:700;color:var(--ok)}
 .voir-detail{display:inline-flex;flex-direction:row;gap:10px;align-items:center;margin:6px 0 12px;padding:8px 14px;border:2px solid var(--or);border-radius:999px;background:#fff3e8;color:#5a2a05;font-weight:700;font-size:15px;cursor:pointer}
 .voir-detail input{width:20px;height:20px;min-height:0;accent-color:var(--vert);margin:0}
 .s-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);background:#fff;border-bottom:1px solid var(--line)}
@@ -200,6 +205,7 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 </section>
 </main>
 <script src="simulateur/moteur.js"></script>
+<script src="simulateur/inphb.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -359,6 +365,37 @@ function bornerNote(x) {
 }
 document.addEventListener('input', ev => { const el = ev.target; if (el.classList && el.classList.contains('note')) { const b = bornerNote(el.value); if (b !== el.value) el.value = b; } }, true);
 const etatEtab = { ouvert: null, payant: false, actif: false }; // Provisoire : la case « Voir le détail » met payant à true, en attendant le paiement.
+
+// 25 déc. : calcul de la moyenne de dossier INP-HB (partie payante). Les formules sont dans simulateur/inphb.js (sans DOM, prêtes pour le serveur).
+const IHB_CLE = 'orimetier-inphb-v1';
+const etatInphb = { notes: {} };
+try { const sv = JSON.parse(localStorage.getItem(IHB_CLE) || 'null'); if (sv && sv.notes) etatInphb.notes = sv.notes; } catch (_) {}
+const IHB_BAC = { MATHS: 'bac_MATHS', PHYSIQUE: 'bac_PHYSIQUE', FRANCAIS: 'bac_FRANCAIS', ANGLAIS: 'bac_ANGLAIS', SVT: 'bac_SVT', ECO: 'bac_ECONOMIE', MT: 'bac_SPECIALITE' };
+const IHB_COL = [['s', '2nde'], ['p', '1ère'], ['t', 'Tle'], ['bac', 'BAC']];
+const ihbEligible = () => window.OrimetierInphb && v('classe') === 'terminale' && v('en_cours') === 'oui' && !['', 'non', 'attente'].includes(v('bac'));
+const ihbNum = x => { const t = String(x ?? '').trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
+const ihbVal = (m, k) => { const x = (etatInphb.notes[m] || {})[k]; if (x !== undefined && x !== '') return x; return k === 'bac' && IHB_BAC[m] ? v(IHB_BAC[m]) : ''; };
+const ihbFmt = x => x.toFixed(2).replace('.', ',');
+function ihbResHtml() {
+  const I = window.OrimetierInphb, serie = v('bac'), notes = {};
+  for (const m of I.matieresPour(serie)) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
+  const R = I.calculer(serie, notes);
+  return `<ul class="sub ihb-res">${R.map(r => `<li><span><b>${esc(r.nom)}</b>${r.confirmer ? '<span class="acc">nom à confirmer sur le communiqué officiel</span>' : ''}<span class="why">${esc(r.cycle)}</span></span>`
+    + (r.mg === null ? `<span class="why">Il manque : ${esc(r.manque.map(m => I.MATIERES[m]).join(', '))}</span>`
+      : `<span class="ihb-mg">${ihbFmt(r.mg)}/20</span>${r.conseil ? `<span class="ihb-ok">Tu peux postuler au concours ${esc(r.sigle)} de l'INP-HB.</span>` : ''}`) + '</li>').join('')}</ul>`;
+}
+function inphbHtml() {
+  if (!ihbEligible()) return '';
+  const I = window.OrimetierInphb, serie = v('bac'), C = I.concoursPour(serie);
+  const tete = '<p class="hint">Ta moyenne de dossier INP-HB</p>';
+  if (!C.length) return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p></div>`;
+  if (!etatEtab.payant) return `<div class="ihb">${tete}<p class="res" style="font-size:14px;margin:0 0 4px">${C.length} concours INP-HB ${C.length > 1 ? 'sont ouverts' : 'est ouvert'} à ta série ${esc(serie)}.</p><p class="why" style="margin:0 0 10px">Le calcul de ta moyenne pour chaque concours, avec le conseil de postuler, est dans le diagnostic complet (payant).</p></div>`;
+  const lignes = I.matieresPour(serie).map(m => `<tr><th>${esc(I.MATIERES[m])}</th>${IHB_COL.map(([k, l]) => `<td><input class="note ihb-in" inputmode="decimal" maxlength="5" data-m="${m}" data-k="${k}" aria-label="${esc(I.MATIERES[m] + ' ' + l)}" value="${esc(ihbVal(m, k))}"></td>`).join('')}</tr>`).join('');
+  return `<div class="ihb">${tete}<p class="why" style="margin:0 0 6px">Tape tes moyennes annuelles de 2nde, 1ère et Terminale, et tes notes du BAC, sur 20. À partir de ${I.SEUIL} de moyenne, tu peux postuler au concours.</p>
+<div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${IHB_COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div>
+<div id="ihbRes">${ihbResHtml()}</div>
+<details><summary>Comment c'est calculé</summary><p class="why">Par matière : moyenne de classe = (2nde × 2 + 1ère × 3 + Tle × 5) ÷ 10, puis moyenne de la matière = (moyenne de classe + note du BAC × 3) ÷ 4. Chaque concours fait ensuite sa propre moyenne de ces matières, avec ses coefficients.</p></details></div>`;
+}
 function etabHtml(P) {
   etatEtab.actif = !!P; // 18 déc. : sans bloc par établissement (BT), la fiche grandes écoles montre ses écoles
   if (!P) return '';
@@ -376,7 +413,7 @@ function etabHtml(P) {
   return `<div class="syn"><h2 class="t">Tes options par établissement</h2>
 <label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 <p class="hint">Universités publiques</p>${groupe('Université publique')}
-<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}
+<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}${inphbHtml()}
 <p class="hint">Établissements privés recommandés${pay ? '' : ' (payant)'}</p>${prives}</div>`;
 }
 let FAMS = [], FAMS_FP = [], FAMS_SUP = [];
@@ -509,7 +546,7 @@ function calculer() {
   const manque = (r.a_completer || []).length ? `<div class="alerte"><b>À remplir pour un diagnostic complet :</b><ul style="margin:4px 0 0;padding-left:20px">${r.a_completer.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="why" style="margin:4px 0 0">Tant que ces informations manquent, les voies concernées restent « À compléter ». Une matière que tu n'as pas passée au BAC reste vide : les filières qui la demandent restent alors fermées pour toi.</p></div>` : '';
   $('out').innerHTML = alerte + manque + `<div id="prof"><small>${r.profil.n ? 'Profil ' + esc(r.profil.n) : 'Hors grille'}</small><h2>${esc(r.profil.profil)}</h2>
 <div class="figs">${fig(r.age_au_31_decembre, 'ans au 31 déc. ' + r.annee_reference)}${fig(M.mo, "moyenne d'orientation")}${fig(M.bl, 'bilan littéraire')}${fig(M.bs, 'bilan scientifique')}${fig(M.annuelle, 'moyenne annuelle')}</div></div>
-${r.tableau ? tableauHtml(r.tableau) : etabHtml(r.par_etablissement) + syntheseHtml(r.synthese)}
+${r.tableau ? tableauHtml(r.tableau) + inphbHtml() : etabHtml(r.par_etablissement) + (r.par_etablissement ? '' : inphbHtml()) + syntheseHtml(r.synthese)}
 ${r.tableau ? '' : `<details class="opt"><summary>Détail complet, option par option (${r.options.length})</summary>
 ${lectureHtml(r.lecture).replace(' open>', '>')}
 <div class="count">${['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande', 'non', 'ferme'].map(k => `<span><span class="v ${k}">${LBL[k]}</span> ${nb(k)}</span>`).join('')}</div>
@@ -532,7 +569,8 @@ function remplir(o) {
 function reinitialiser() {
   niveauChoisi = null; listeOuverte = false; dessinerProfils();
   etatFam.caseOuverte = null; etatFam.familleOuverte = null; etatEtab.ouvert = null;
-  try { localStorage.removeItem('orimetier-simulateur-v1'); } catch (_) {}
+  try { localStorage.removeItem('orimetier-simulateur-v1'); localStorage.removeItem(IHB_CLE); } catch (_) {}
+  etatInphb.notes = {};
   remplir(EX.vide);
   document.getElementById('form').scrollIntoView({ block: 'start' });
 }
@@ -567,6 +605,7 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
   FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
   $('famCases').addEventListener('click', actionFamille);
   $('out').addEventListener('change', ev => { if (ev.target.id === 'modePayant') { etatEtab.payant = ev.target.checked; calculer(); } }); // provisoire, en attendant le paiement
+  $('out').addEventListener('input', ev => { const el = ev.target; if (!el.classList.contains('ihb-in')) return; const m = el.dataset.m; (etatInphb.notes[m] = etatInphb.notes[m] || {})[el.dataset.k] = el.value; try { localStorage.setItem(IHB_CLE, JSON.stringify(etatInphb)); } catch (_) {} if ($('ihbRes')) $('ihbRes').innerHTML = ihbResHtml(); });
   $('out').addEventListener('click', ev => { const b = ev.target.closest('[data-etab]'); if (!b) return; etatEtab.ouvert = etatEtab.ouvert === b.dataset.etab ? null : b.dataset.etab; calculer(); });
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('orimetier-simulateur-v1') || 'null'); } catch (_) {}
