@@ -128,6 +128,49 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 .s-top .nm span{color:var(--or)}
 .s-top .ret{font-size:14px;font-weight:600;color:var(--vert);text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 25 déc. (sa demande) : document imprimable / PDF des résultats */
+.doc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.doc-actions button{font-weight:800;padding:10px 14px;border-radius:10px;border:2px solid var(--vert);background:#fff;color:var(--vert);cursor:pointer}
+.doc-actions button.p{background:var(--vert);color:#fff}
+.dmod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dmod[hidden]{display:none}
+.dmod .box{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px;max-height:90vh;overflow:auto;border-top:5px solid var(--or)}
+.dmod h3{margin:0 0 8px;color:var(--vert)}
+.dmod input[type=text]{width:100%;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:8px;box-sizing:border-box}
+.dmod .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+.dmod .row button{padding:10px 14px;border-radius:10px;font-weight:700;border:2px solid var(--vert);background:#fff;color:var(--vert);cursor:pointer}
+.dmod .row button.p{background:var(--vert);color:#fff}
+.dmod label.ck{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+#printDoc{display:none}
+#printDoc.mesure{display:block;position:absolute;left:-10000px;top:0;width:186mm}
+#printDoc{font-family:Inter,Arial,sans-serif;color:#1c2a23;font-size:9.5pt;line-height:1.3}
+#printDoc .pd-band{height:5px;background:#14513a;border-bottom:2px solid #ff7a1a;margin-bottom:8px}
+#printDoc .pd-tete{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#printDoc .pd-logo{display:flex;gap:8px;align-items:center}
+#printDoc .pd-nom{font-weight:900;font-size:20pt;color:#14513a;line-height:1}
+#printDoc .pd-nom span{color:#ff7a1a}
+#printDoc .pd-slogan{font-style:italic;color:#14513a;font-size:9.5pt}
+#printDoc .pd-titre{font-weight:800;color:#14513a;font-size:13pt;text-align:right}
+#printDoc .pd-eleve{background:#f1f7f3;border:1px solid #e1e9e3;border-radius:6px;padding:6px 10px;margin:8px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:9pt}
+#printDoc .pd-eleve b{color:#14513a}
+#printDoc .pd-cols{display:flex;gap:6mm;align-items:flex-start}
+#printDoc .pd-cols>div{flex:1;min-width:0}
+#printDoc .pd-rub{margin:0 0 8px;break-inside:avoid-page}
+#printDoc .pd-rub h3{margin:0 0 2px;font-size:10pt;color:#14513a;border-bottom:1.5px solid #ff7a1a;padding-bottom:1px}
+#printDoc .pd-dem{margin:2px 0;font-style:italic;color:#5b675f;font-size:8pt}
+#printDoc .pd-rub ul{margin:2px 0 0;padding-left:13px}
+#printDoc .pd-rub li{margin:0 0 1px;font-size:8.5pt}
+#printDoc .pd-rub li::marker{color:#ff7a1a}
+#printDoc .pd-lex{margin-top:8px;border-top:1px solid #e1e9e3;padding-top:4px;font-size:7.3pt;color:#3c4641}
+#printDoc .pd-lex h4{margin:0 0 2px;color:#14513a;font-size:8.5pt}
+#printDoc .pd-lex p{margin:0}
+#printDoc .pd-pied{margin-top:10px;border-top:1px solid #e1e9e3;padding-top:3px;font-size:7.5pt;color:#5b675f;display:flex;justify-content:space-between;align-items:flex-end}
+#printDoc .pd-sig{font-size:6pt;color:#aab2ad}
+@media print{
+  body>*:not(#printDoc){display:none!important}
+  #printDoc{display:block!important;position:static;width:auto}
+  #printDoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -211,6 +254,7 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 </main>
 <script src="simulateur/moteur.js"></script>
 <script src="simulateur/inphb.js"></script>
+<script src="simulateur/document.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -636,8 +680,81 @@ function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et
   };
   return `<div class="syn"><h2 class="t">Tes options</h2>
 <label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
+${pay && T.length ? '<div class="doc-actions"><button type="button" class="p" id="btnImprimer">Imprimer mes résultats</button><button type="button" id="btnPdf">Télécharger en PDF</button></div>' : ''}
 ${T.length ? `<table class="tab"><thead><tr><th>Options</th><th>Conditions</th></tr></thead><tbody>${T.map(l => `<tr><td><b>${esc(l.option)}</b>${det(l)}</td><td>${esc(l.conditions)}${l.demarche ? `<p class="why" style="margin:4px 0 0">${esc(l.demarche)}</p>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="why">Aucune option ouverte avec les informations données.</p>'}</div>`;
 }
+let dernierR = null, nomEleve = '';
+// ---------- Document imprimable / PDF (25 déc., sa demande) ----------
+const sansSens = t => { let x = String(t); for (const [k, sens] of Object.entries(SIGLES)) { x = x.split(` (${sens})`).join('').split(`(${k}, ${sens})`).join(`(${k})`).split(`${k}, ${sens}`).join(k); } return x; };
+function docModele(R, choix) {
+  const T = (R && R.tableau) || [];
+  let rub = T.map(l => ({ titre: l.option, demarche: [l.conditions, l.demarche].filter(Boolean).join('. ').replace(/\.\./g, '.'), lignes: (l.items || []).slice(), note: l.note || '' }));
+  const ihb = document.querySelector('#out .ihb');
+  if (ihb && $('ihbRes')) {
+    const lignes = [...ihb.querySelectorAll('li')].map(li => sansSens([...li.children].map(c => c.textContent.trim()).filter(Boolean).join(' · ')));
+    if (lignes.length) rub.push({ titre: "Moyenne de dossier INP-HB, ESATIC et ISTC", demarche: "À partir de 13, tu peux postuler. Ce sont des indications : vérifie toujours le communiqué officiel du concours.", lignes, note: '' });
+  }
+  if (choix) rub = rub.filter((_, i) => choix.includes(i));
+  const texte = rub.map(r => [r.titre, r.demarche, r.note].concat(r.lignes).join(' ')).join(' ');
+  const vus = new Set(); let m; SIGLE_RE.lastIndex = 0; while ((m = SIGLE_RE.exec(texte))) vus.add(m[2]);
+  const bacOk = !['', 'non', 'attente'].includes(v('bac')) && v('classe') === 'terminale';
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  docModele.ref = docModele.ref || 'ORI-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  return { eleve: nomEleve, profil: (R.profil.n ? 'Profil ' + R.profil.n + ' : ' : '') + R.profil.profil, niveauLib: bacOk ? 'Série du BAC' : 'Classe',
+    niveau: bacOk ? v('bac') : ($('classe').selectedOptions[0] || {}).textContent || '', date: d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }), ref: docModele.ref,
+    rubriques: rub, lexique: [...vus].sort().map(k => [k, SIGLES[k]]) };
+}
+window.docModeleCourant = () => docModele(dernierR); // pour les tests
+const PAGE_PX = 267 * 3.7795; // hauteur utile d'une page A4 (marges 12 mm, pied 18 mm)
+function docPreparer(M) {
+  const el = $('printDoc'); el.style.zoom = ''; el.innerHTML = window.OrimetierDoc.html(M);
+  el.classList.add('mesure'); const h = el.scrollHeight; el.classList.remove('mesure');
+  let st = $('printPage'); if (!st) { st = document.createElement('style'); st.id = 'printPage'; document.head.appendChild(st); }
+  st.textContent = `@media print{@page{size:A4;margin:12mm 12mm 16mm;@bottom-left{content:"ORIMETIER · orimetier.com · Réf. ${M.ref}";font:7.5pt Arial,sans-serif;color:#5b675f}@bottom-right{content:"Page " counter(page) " / " counter(pages);font:7.5pt Arial,sans-serif;color:#5b675f}}}`;
+  return h;
+}
+function modal(html) { $('docModalBox').innerHTML = html; $('docModal').hidden = false; }
+function fermerModal() { $('docModal').hidden = true; $('docModalBox').innerHTML = ''; }
+function demanderNom(suite) {
+  modal(`<h3>Nom de l'élève</h3><p class="why" style="margin:0 0 8px">Il s'affiche sur le document. Il n'est pas enregistré sur le site.</p><input type="text" id="docNom" autocomplete="name" placeholder="Nom et prénoms" value="${esc(nomEleve)}"><div class="row"><button type="button" data-doc="annuler">Annuler</button><button type="button" class="p" data-doc="nomOk">Continuer</button></div>`);
+  demanderNom.suite = suite; setTimeout(() => $('docNom') && $('docNom').focus(), 30);
+}
+function imprimer(choix) {
+  const M = docModele(dernierR, choix), h = docPreparer(M), pages = Math.ceil(h / PAGE_PX);
+  if (!choix && h > PAGE_PX * 1.15) {
+    modal(`<h3>Ton résultat tient sur ${pages} pages</h3><p class="why" style="margin:0">Tu peux tout imprimer, ou choisir les rubriques à imprimer.</p><div class="row"><button type="button" data-doc="choisir">Choisir les rubriques</button><button type="button" class="p" data-doc="tout">Tout imprimer</button></div>`);
+    return;
+  }
+  if (h > PAGE_PX && h <= PAGE_PX * 1.15) $('printDoc').style.zoom = String(Math.floor(PAGE_PX / h * 100) / 100); // un peu trop long : on réduit pour tenir sur 1 page
+  fermerModal(); setTimeout(() => window.print(), 50);
+}
+function choisirRubriques() {
+  const M = docModele(dernierR);
+  modal(`<h3>Choisis les rubriques à imprimer</h3>${M.rubriques.map((r, i) => `<label class="ck"><input type="checkbox" data-rub="${i}" checked> <span>${esc(r.titre)} (${r.lignes.length || 1})</span></label>`).join('')}<div class="row"><button type="button" data-doc="annuler">Annuler</button><button type="button" class="p" data-doc="imprSel">Imprimer la sélection</button></div>`);
+}
+let jsPdfCharge = null;
+function chargerJsPdf() { return jsPdfCharge || (jsPdfCharge = new Promise((ok, ko) => { if (window.jspdf) return ok(); const sc = document.createElement('script'); sc.src = 'simulateur/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = () => { jsPdfCharge = null; ko(new Error('chargement')); }; document.head.appendChild(sc); })); }
+async function telechargerPdf() {
+  modal('<h3>Préparation du PDF…</h3>');
+  try {
+    await chargerJsPdf();
+    const doc = window.OrimetierDoc.pdf(window.jspdf.jsPDF, docModele(dernierR));
+    const nom = (nomEleve || 'eleve').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    doc.save(`ORIMETIER-mes-options-${nom || 'eleve'}.pdf`); fermerModal();
+  } catch (err) { modal(`<h3>Le PDF n'a pas pu être préparé</h3><p class="why">Vérifie ta connexion et réessaie. Tu peux aussi utiliser « Imprimer mes résultats », puis choisir « Enregistrer au format PDF ».</p><div class="row"><button type="button" class="p" data-doc="annuler">Fermer</button></div>`); }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('#btnImprimer, #btnPdf, [data-doc]'); if (!b) return;
+  if (b.id === 'btnImprimer') return demanderNom('imprimer');
+  if (b.id === 'btnPdf') return demanderNom('pdf');
+  const a = b.dataset.doc;
+  if (a === 'annuler') return fermerModal();
+  if (a === 'nomOk') { nomEleve = ($('docNom').value || '').trim(); if (!nomEleve) { $('docNom').focus(); $('docNom').style.borderColor = '#b3261e'; return; } return demanderNom.suite === 'pdf' ? telechargerPdf() : imprimer(); }
+  if (a === 'tout') { fermerModal(); setTimeout(() => window.print(), 50); return; }
+  if (a === 'choisir') return choisirRubriques();
+  if (a === 'imprSel') { const ch = [...document.querySelectorAll('[data-rub]')].filter(c => c.checked).map(c => Number(c.dataset.rub)); if (!ch.length) return; return imprimer(ch); }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'docNom') document.querySelector('[data-doc="nomOk"]').click(); if (ev.key === 'Escape' && !$('docModal').hidden) fermerModal(); });
 function calculer() {
   montrer();
   if (moteur) choisirJeuFamilles();
@@ -647,7 +764,7 @@ function calculer() {
   const e = lire();
   try { localStorage.setItem('orimetier-simulateur-v1', JSON.stringify(Object.fromEntries(ids().map(i => [i, $(i).value])))); } catch (_) {}
   let r;
-  try { r = moteur.diagnostiquer(e); } catch (err) { $('out').innerHTML = `<p class="err">Le moteur a planté : ${esc(err.message)}</p>`; return; }
+  try { r = moteur.diagnostiquer(e); dernierR = r; } catch (err) { $('out').innerHTML = `<p class="err">Le moteur a planté : ${esc(err.message)}</p>`; return; }
   const M = r.moyennes;
   const ouvertes = r.options.filter(o => o.verdict !== 'ferme').sort((a, b) => RANG[a.verdict] - RANG[b.verdict]);
   const fermees = r.options.filter(o => o.verdict === 'ferme');
@@ -738,5 +855,7 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
 }).catch(err => { $('out').innerHTML = `<p class="err">Impossible de charger le moteur : ${esc(err.message)}</p>`; });
 }
 </script>
+<div id="printDoc"></div>
+<div id="docModal" class="dmod" hidden role="dialog" aria-modal="true"><div class="box" id="docModalBox"></div></div>
 </body>
 </html>
