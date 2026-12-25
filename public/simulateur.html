@@ -150,7 +150,7 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 <div class="g">
 <label>Classe<select id="classe"><option value="">Choisis la classe</option><option value="3eme">3ème</option><option value="6eme">6ème</option><option value="5eme_4eme">5ème ou 4ème</option><option value="2nde">Seconde</option><option value="1ere">Première</option><option value="terminale">Terminale</option><option value="fp3">Formation pro, 3e année</option></select></label>
 <label>Scolarité<select id="en_cours"><option value="oui">Année en cours</option><option value="non">Hors scolarité</option></select></label>
-<label data-for="tle">BAC obtenu<select id="bac"><option value="non">Pas le BAC</option><option value="attente">En attente des résultats</option><optgroup label="Général"><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option></optgroup><optgroup label="Technique"><option>G1</option><option>G2</option><option>AB</option><option>E</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F7</option><option>H</option></optgroup></select></label>
+<label data-for="tle">BAC obtenu<select id="bac"><option value="non">Pas le BAC</option><option value="attente">En attente des résultats</option><optgroup label="Général"><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option></optgroup><optgroup label="Technique"><option>G1</option><option>G2</option><option>E</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F7</option><option>H</option></optgroup></select></label>
 <label data-for="bepc">BEPC<select id="bepc"><option value=""></option><option value="oui">Oui</option><option value="non">Non</option></select></label>
 <label>Date de naissance<input id="date_naissance" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"><span id="dateErr" class="why" hidden>Date invalide, écris-la ainsi : 05/03/2010</span></label>
 <label data-for="nonfp">Sexe<select id="sexe"><option value=""></option><option value="F">Fille</option><option value="M">Garçon</option></select></label>
@@ -275,7 +275,7 @@ function lire() {
   return e;
 }
 
-const GEN = ['A1', 'A2', 'B', 'C', 'D'], TECH = ['G1', 'G2', 'AB', 'E', 'F1', 'F2', 'F3', 'F4', 'F7', 'H'];
+const GEN = ['A1', 'A2', 'B', 'C', 'D'], TECH = ['G1', 'G2', 'E', 'F1', 'F2', 'F3', 'F4', 'F7', 'H'];
 const PROFILS = [
   ['1', '3ème', 'Année en cours, admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'oui' }],
   ['2', '3ème', 'Année en cours, pas admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'non' }],
@@ -294,7 +294,7 @@ const PROFILS = [
   ['15', 'Autres profils', 'Élève de 5ème ou de 4ème', { classe: '5eme_4eme', en_cours: 'oui' }],
   ['16', 'Autres profils', 'Formation pro, 3e année, BT obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'BT' }],
   ['17', 'Autres profils', 'Formation pro, 3e année, CAP obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'CAP' }],
-  ['18', 'BAC technique', 'Séries G1, G2, AB, E, F, H (en cours ou hors scolarité)', { classe: 'terminale' }, { bacs: TECH }],
+  ['18', 'BAC technique', 'Séries G1, G2, E, F, H (en cours ou hors scolarité)', { classe: 'terminale' }, { bacs: TECH }],
   ['6e', 'Autres profils', 'Élève de 6ème (hors grille)', { classe: '6eme', en_cours: 'oui' }],
 ];
 const PDE = k => PROFILS.find(p => p[0] === k);
