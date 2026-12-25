@@ -217,7 +217,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const M3 = [['cf', 'Français'], ['orth', 'Orthographe'], ['m', 'Maths'], ['pc', 'Physique-chimie'], ['svt', 'SVT'], ['a', 'Anglais'], ['hg', 'Histoire-géo'], ['lv2', 'LV2']];
 const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 'HISTOIRE_GEO'];
-const BAC2 = ['LV1', 'LV2', 'ALLEMAND', 'ESPAGNOL', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
+// 25 déc. (sa décision) : LV1 = anglais (déjà demandé) et une seule LV2 (allemand ou espagnol) : plus de champs LV1, ALLEMAND, ESPAGNOL.
+const BAC2 = ['LV2', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
+// Le moteur garde ses matières : LV1 prend la note d'anglais, ALLEMAND et ESPAGNOL prennent la note de LV2.
+const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; if (nb.LV2 !== undefined) { nb.ALLEMAND = nb.LV2; nb.ESPAGNOL = nb.LV2; } return nb; };
+// Même chose à l'affichage des notes manquantes : « allemand », « espagnol » → LV2, « LV1 » → anglais.
+const notesLib = h => h.replace(/((?:notes à saisir|Notes à remplir) : )([^)<.]+)/g, (t, a, l) => { const vu = new Set(), out = []; for (const x of l.split(', ')) { const y = /^(allemand|espagnol)$/i.test(x) ? 'LV2' : x === 'LV1' ? (/^Notes/.test(a) ? 'Anglais' : 'anglais') : x; const k = y.toLowerCase(); if (!vu.has(k)) { vu.add(k); out.push(y); } } return a + out.join(', '); });
 const BT = ['MATHS', 'FRANCAIS', 'ANGLAIS', 'PHYSIQUE', 'SVT'];
 const nom = k => k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
 const LBL = { oui: 'Oui', oui_concours: 'Oui, soumis à concours', oui_condition: 'Oui, soumis à condition', a_completer: 'À compléter', non_recommande: 'Déconseillé', non: 'Non', ferme: 'Fermé' };
@@ -252,7 +257,7 @@ function lire() {
   set('bepc', b('bepc')); set('date_naissance', dateISO(v('date_naissance'))); if (!['fp3', '5eme_4eme', '2nde', '1ere'].includes(e.classe) && !tleTab() && !hs3()) set('sexe', v('sexe')); set('nationalite', v('nationalite')); // 18 déc. : sexe inutile au CAP, BT et 5e/4e
   if (e.classe === 'terminale') {
     e.bac = v('bac'); set('annee_bac', n('annee_bac'));
-    const nb = {}; for (const k of BAC1.concat(BAC2)) { const x = n('bac_' + k); if (x !== null) nb[k] = x; }
+    const nb = {}; for (const k of BAC1.concat(BAC2)) { const x = n('bac_' + k); if (x !== null) nb[k] = x; } bacDerives(nb);
     if (Object.keys(nb).length && (!tleTab() || e.en_cours)) e.notes_bac = nb; // 14:08 : notes du BAC seulement pour l'université et les grandes écoles (BAC de l'année)
   }
   if (e.classe === 'fp3') {
@@ -619,6 +624,7 @@ ${lectureHtml(r.lecture).replace(' open>', '>')}
 <div class="count">${['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande', 'non', 'ferme'].map(k => `<span><span class="v ${k}">${LBL[k]}</span> ${nb(k)}</span>`).join('')}</div>
 ${ouvertes.map(carte).join('')}
 ${fermees.length ? `<details class="opt"><summary>Fermées pour ce profil (${fermees.length})</summary><ul>${fermees.map(o => `<li>${esc(o.option)}</li>`).join('')}</ul></details>` : ''}</details>`}`;
+  $('out').innerHTML = notesLib($('out').innerHTML);
   ihbFormMaj(r);
 }
 
