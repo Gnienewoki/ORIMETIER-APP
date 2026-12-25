@@ -113,6 +113,8 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 .err{color:var(--no);font-weight:600}
 .ihb{margin:6px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
 .ihb .notes input{width:64px}
+.ihb-form{margin:12px 0 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+.ihb-form .notes input{width:64px}
 .ihb-res li{flex-direction:column;align-items:flex-start;gap:2px}
 .ihb-cy{font-size:12px;font-weight:700;color:var(--orT);text-transform:uppercase;letter-spacing:.03em}
 .ihb-cf{font-size:12px;color:var(--mute)}
@@ -164,6 +166,7 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 </div>
 <div data-for="nbac"><p class="hint">Notes du BAC : elles servent seulement à l'université et aux grandes écoles publiques (moyennes de sélection)</p><div class="g" id="nbacG"></div>
 <details open><summary>Autres matières du BAC</summary><div class="g" id="nbacX"></div></details></div>
+<div id="ihbForm"></div>
 </fieldset>
 
 <fieldset class="apres" data-for="fp"><legend>Formation professionnelle</legend>
@@ -227,7 +230,7 @@ $('nbacG').innerHTML = BAC1.map(k => champ('bac_', k)).join('');
 $('nbacX').innerHTML = BAC2.map(k => champ('bac_', k)).join('');
 $('nbt').innerHTML = BT.map(k => champ('bt_', k)).join('');
 
-const ids = () => [...document.querySelectorAll('#form input,#form select')].map(x => x.id);
+const ids = () => [...document.querySelectorAll('#form input,#form select')].map(x => x.id).filter(Boolean); // les saisies INP-HB (sans id) ont leur propre sauvegarde
 const v = id => ($(id)?.value ?? '').trim();
 const n = id => { const x = v(id).replace(',', '.'); return x === '' || isNaN(Number(x)) ? null : Number(x); };
 function dateISO(t) {
@@ -376,7 +379,7 @@ const IHB_BAC = { MATHS: 'bac_MATHS', PHYSIQUE: 'bac_PHYSIQUE', FRANCAIS: 'bac_F
 const IHB_COL = [['s', '2nde'], ['p', '1ère'], ['t', 'Tle'], ['bac', 'BAC']];
 const ihbEligible = () => window.OrimetierInphb && v('classe') === 'terminale' && v('en_cours') === 'oui' && !['', 'non', 'attente'].includes(v('bac'));
 const ihbNum = x => { const t = String(x ?? '').trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
-const ihbVal = (m, k) => { const x = (etatInphb.notes[m] || {})[k]; if (x !== undefined && x !== '') return x; return k === 'bac' && IHB_BAC[m] ? v(IHB_BAC[m]) : ''; };
+const ihbVal = (m, k) => { if (k === 'bac') return IHB_BAC[m] ? v(IHB_BAC[m]) : ''; const x = (etatInphb.notes[m] || {})[k]; return x === undefined ? '' : x; }; // la note du BAC vient toujours des notes du BAC du formulaire
 const ihbFmt = x => x.toFixed(2).replace('.', ',');
 // 25 déc. (sa décision) : filières des grandes écoles que l'Excel INP-HB ne couvre pas → règle des 13, au conditionnel.
 //  - INP-HB hors Excel (ESCPE, LSA, MP2I/MPI) : moyennes par matière de l'Excel (classe + BAC) ≥ 13 en maths, physique-chimie et SVT.
@@ -425,6 +428,20 @@ function r13BacHtml(R) {
   }
   return out.length ? `<p class="hint" style="margin-top:12px">ESATIC et ISTC (notes du BAC)</p><ul class="sub ihb-r13">${out.join('')}</ul>` : '';
 }
+let ihbFormCle = null;
+function ihbFormMaj(R) {
+  const box = $('ihbForm'); if (!box) return;
+  if (!ihbEligible()) { if (ihbFormCle !== '') { box.innerHTML = ''; ihbFormCle = ''; } return; }
+  const I = window.OrimetierInphb, serie = v('bac'), L = ihbMatieres(serie, R);
+  if (!L.length) { if (ihbFormCle !== '') { box.innerHTML = ''; ihbFormCle = ''; } return; }
+  const cle = serie + '|' + L.join(',');
+  if (cle === ihbFormCle) return;
+  ihbFormCle = cle;
+  const COL = IHB_COL.filter(([k]) => k !== 'bac');
+  const lignes = L.map(m => `<tr><th>${esc(ihbMatNom(m))}</th>${COL.map(([k, l]) => `<td><input class="note ihb-in" inputmode="decimal" maxlength="5" data-m="${m}" data-k="${k}" aria-label="${esc(ihbMatNom(m) + ' ' + l)}" value="${esc(ihbVal(m, k))}"></td>`).join('')}</tr>`).join('');
+  box.innerHTML = `<div class="ihb-form"><p class="hint">Moyennes de 2nde, 1ère et Terminale (concours INP-HB)</p><p class="why" style="margin:0 0 6px">Tape tes moyennes annuelles de 2nde, 1ère et Terminale, sur 20. Les notes du BAC sont celles tapées plus haut. Ton résultat s'affiche dans <a href="#ihbBloc">Ta moyenne de dossier INP-HB</a>, dans tes options.</p>
+<div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div></div>`;
+}
 function ihbResHtml() {
   const I = window.OrimetierInphb, serie = v('bac'), notes = {}, R0 = ihbDernierR;
   for (const m of ihbMatieres(serie, R0)) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
@@ -437,13 +454,11 @@ function inphbHtml(R) {
   if (!ihbEligible()) return '';
   ihbDernierR = R;
   const I = window.OrimetierInphb, serie = v('bac'), C = I.concoursPour(serie), autres = r13Inphb(R);
-  const tete = '<p class="hint">Ta moyenne de dossier INP-HB</p>';
+  const tete = '<p class="hint" id="ihbBloc">Ta moyenne de dossier INP-HB</p>';
   if (!etatEtab.payant) return C.length ? `<div class="ihb">${tete}<p class="res" style="font-size:14px;margin:0 0 4px">${C.length} concours INP-HB ${C.length > 1 ? 'sont ouverts' : 'est ouvert'} à ta série ${esc(serie)}.</p><p class="why" style="margin:0 0 10px">Le calcul de ta moyenne pour chaque concours, avec le conseil de postuler, est dans le diagnostic complet (payant).</p></div>`
     : `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p></div>`;
   if (!C.length && !autres.length) return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p>${r13BacHtml(R)}</div>`;
-  const lignes = ihbMatieres(serie, R).map(m => `<tr><th>${esc(ihbMatNom(m))}</th>${IHB_COL.map(([k, l]) => `<td><input class="note ihb-in" inputmode="decimal" maxlength="5" data-m="${m}" data-k="${k}" aria-label="${esc(ihbMatNom(m) + ' ' + l)}" value="${esc(ihbVal(m, k))}"></td>`).join('')}</tr>`).join('');
-  return `<div class="ihb">${tete}<p class="why" style="margin:0 0 6px">Tape tes moyennes annuelles de 2nde, 1ère et Terminale, et tes notes du BAC, sur 20. À partir de ${I.SEUIL} de moyenne, tu peux postuler au concours.</p>
-<div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${IHB_COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div>
+  return `<div class="ihb">${tete}<p class="why" style="margin:0 0 6px">Tes moyennes de 2nde, 1ère et Terminale se tapent dans le formulaire, rubrique BAC (<a href="#ihbForm">y aller</a>). À partir de ${I.SEUIL} de moyenne, tu peux postuler au concours.</p>
 <div id="ihbRes">${ihbResHtml()}</div>
 ${r13BacHtml(R)}
 <details><summary>Comment c'est calculé</summary><p class="why">Par matière : moyenne de classe = (2nde × 2 + 1ère × 3 + Tle × 5) ÷ 10, puis moyenne de la matière = (moyenne de classe + note du BAC × 3) ÷ 4. Chaque concours fait ensuite sa propre moyenne de ces matières, avec ses coefficients. Pour les filières que ton Excel ne couvre pas, l'ESATIC et l'ISTC, on regarde si tu as au moins 13 dans les matières demandées : c'est une indication, pas une garantie.</p></details></div>`;
@@ -604,6 +619,7 @@ ${lectureHtml(r.lecture).replace(' open>', '>')}
 <div class="count">${['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande', 'non', 'ferme'].map(k => `<span><span class="v ${k}">${LBL[k]}</span> ${nb(k)}</span>`).join('')}</div>
 ${ouvertes.map(carte).join('')}
 ${fermees.length ? `<details class="opt"><summary>Fermées pour ce profil (${fermees.length})</summary><ul>${fermees.map(o => `<li>${esc(o.option)}</li>`).join('')}</ul></details>` : ''}</details>`}`;
+  ihbFormMaj(r);
 }
 
 const EX = {
@@ -622,6 +638,7 @@ function reinitialiser() {
   niveauChoisi = null; listeOuverte = false; dessinerProfils();
   etatFam.caseOuverte = null; etatFam.familleOuverte = null; etatEtab.ouvert = null;
   try { localStorage.removeItem('orimetier-simulateur-v1'); localStorage.removeItem(IHB_CLE); } catch (_) {}
+  ihbFormCle = null;
   etatInphb.notes = {};
   remplir(EX.vide);
   document.getElementById('form').scrollIntoView({ block: 'start' });
@@ -643,6 +660,7 @@ $('partager').addEventListener('click', () => {
   navigator.clipboard.writeText(LIEN).then(() => { $('partager').textContent = 'Lien copié'; montre('Colle-le dans WhatsApp ou un mail : ' + LIEN); })
     .catch(() => montre('Copie ce lien : ' + LIEN));
 });
+$('form').addEventListener('input', ev => { const el = ev.target; if (el.classList && el.classList.contains('ihb-in')) { const m = el.dataset.m; (etatInphb.notes[m] = etatInphb.notes[m] || {})[el.dataset.k] = el.value; try { localStorage.setItem(IHB_CLE, JSON.stringify(etatInphb)); } catch (_) {} } }, true);
 $('form').addEventListener('input', calculer);
 $('form').addEventListener('change', calculer);
 $('form').addEventListener('submit', ev => ev.preventDefault());
