@@ -615,7 +615,7 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
     $('bt_filiere').innerHTML = '<option value=""></option>' + liste('CAP', 'filiere').map(f => `<option data-dip="CAP">${esc(f)}</option>`).join('') + liste('BT', 'specialite').map(f => `<option data-dip="BT">${esc(f)}</option>`).join(''); }
   // 25 déc. (sa décision) : plus de règle « 12 par matière au BAC » pour les grandes écoles publiques. Le moteur ne vérifie plus que la série, l'âge et le BT ;
   // le conseil de postuler vient du calcul INP-HB (simulateur/inphb.js). Les fichiers moteur.js et diagnostic-data.json restent tels quels.
-  for (const g of data.grandes_ecoles || []) g.matieres_selection = [];
+  for (const g of data.grandes_ecoles || []) { g.matieres_selection = []; if (g.filiere === 'Finance, Comptabilité et Assurance') g.filiere = 'Finance, Comptabilité et Audit (FCA)'; } // 25 déc. : FCA = Audit (sa décision)
   moteur = window.OrimetierMoteur.createEngine(data);
   FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
   $('famCases').addEventListener('click', actionFamille);

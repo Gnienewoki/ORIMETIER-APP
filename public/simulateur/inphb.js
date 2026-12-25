@@ -14,7 +14,7 @@
     SVT: 'SVT', MT: 'Matière technique de ta spécialité', ECO: 'Sciences économiques'
   };
   // c = coefficients par matière ; nom = nom complet ; confirmer = sigle à confirmer sur le communiqué officiel
-  var GAE_FCA = { id: 'gae_fca', cycle: 'Cycle court', sigle: 'GAE / FCA', nom: "Gestion et Administration des Entreprises (GAE) ou Finance, Comptabilité et Assurance (FCA), à l'ESCAE", confirmer: true };
+  var GAE_FCA = { id: 'gae_fca', cycle: 'Cycle court', sigle: 'GAE / FCA', nom: "Gestion et Administration des Entreprises (GAE) ou Finance, Comptabilité et Audit (FCA), à l'ESCAE", confirmer: true };
   var DTS = { id: 'dts', cycle: 'Cycle court', sigle: 'DTS', nom: "Diplôme de Technicien Supérieur (DTS) : École Supérieure d'Industrie (ESI), Génie Civil (ESTP), Mines et Géologie (ESMG), Technicien Supérieur en Aéronautique (TS Aéro)", confirmer: true };
   var TSA = { id: 'tsa', cycle: 'Cycle court', sigle: 'TSA', nom: "Technicien Supérieur en Agriculture (TSA), à l'ESA", confirmer: true };
   var PCSI = { id: 'pcsi', cycle: 'Cycle long', sigle: 'PCSI', nom: "Prépa PCSI (Physique, Chimie et Sciences de l'Ingénieur)" };
@@ -22,7 +22,7 @@
   var ECG = { id: 'ecg', cycle: 'Cycle long', sigle: 'ECG', nom: 'Prépa ECG (Économique et Commerciale, voie Générale)' };
   var MPSI = { id: 'mpsi', cycle: 'Cycle long', sigle: 'MPSI', nom: "Prépa MPSI (Mathématiques, Physique et Sciences de l'Ingénieur)" };
   var MPSI_PCSI = { id: 'mpsi_pcsi', cycle: 'Cycle long', sigle: 'MPSI / PCSI', nom: "Prépa MPSI ou PCSI (Mathématiques ou Physique, Chimie, et Sciences de l'Ingénieur)" };
-  var FCA = { id: 'fca', cycle: 'Cycle court', sigle: 'FCA', nom: "Finance, Comptabilité et Assurance (FCA), à l'ESCAE", confirmer: false };
+  var FCA = { id: 'fca', cycle: 'Cycle court', sigle: 'FCA', nom: "Finance, Comptabilité et Audit (FCA), à l'ESCAE", confirmer: false };
   var GAE = { id: 'gae', cycle: 'Cycle court', sigle: 'GAE', nom: "Gestion et Administration des Entreprises (GAE), à l'ESCAE", confirmer: true };
   function avec(base, c) { var o = {}; for (var k in base) o[k] = base[k]; o.c = c; return o; }
 
