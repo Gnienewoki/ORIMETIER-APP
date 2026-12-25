@@ -221,13 +221,13 @@ const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 
 const BAC2 = ['LV2', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
 // Le moteur garde ses matières : LV1 prend la note d'anglais, ALLEMAND et ESPAGNOL prennent la note de LV2.
 // 25 déc. (sa demande) : chaque sigle des résultats est suivi de sa signification, à sa première apparition.
-// Seuls les sigles vérifiés sont ici (DASI, RTEL, TWIN, DETTM non confirmés : laissés seuls).
+// Seuls les sigles vérifiés sont ici (DETTM non confirmé : laissé seul ; DASI, RTEL, TWIN donnés par lui le 25 déc.).
 const SIGLES = {
   BAC: 'Baccalauréat', BEPC: "Brevet d'Études du Premier Cycle", BTS: 'Brevet de Technicien Supérieur', BT: 'Brevet de Technicien', CAP: "Certificat d'Aptitude Professionnelle",
   'INP-HB': 'Institut National Polytechnique Félix Houphouët-Boigny', ESCAE: "École Supérieure du Commerce et d'Administration des Entreprises", ESI: "École Supérieure d'Industrie",
   ESTP: 'École Supérieure des Travaux Publics', ESMG: 'École Supérieure des Mines et de Géologie', ESCPE: "École Supérieure de Chimie, Pétrole et de l'Énergie", ESA: "École Supérieure d'Agronomie",
   ESAS: "École Supérieure de l'Aéronautique et du Spatial", EPGE: 'École Préparatoire aux Grandes Écoles', CPGE: 'Classes Préparatoires aux Grandes Écoles',
-  ESATIC: "École Supérieure Africaine des Technologies de l'Information et de la Communication", ISTC: 'Institut des Sciences et Techniques de la Communication',
+  ESATIC: "École Supérieure Africaine des Technologies de l'Information et de la Communication", DASI: "Développement d'Applications et Systèmes d'Information", RTEL: 'Réseaux et Télécommunications', TWIN: 'Technologies du Web et Images Numériques', ISTC: 'Institut des Sciences et Techniques de la Communication',
   BCPST: 'Biologie, Chimie, Physique et Sciences de la Terre', ECG: 'Économique et Commerciale voie Générale', PCSI: "Physique, Chimie et Sciences de l'Ingénieur",
   PSI: "Physique et Sciences de l'Ingénieur", MPSI: "Mathématiques, Physique et Sciences de l'Ingénieur", MP2I: "Mathématiques, Physique, Ingénierie et Informatique",
   MPI: 'Mathématiques, Physique et Informatique', LSA: 'Littéraire et Scientifique Appliqués',
