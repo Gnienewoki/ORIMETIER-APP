@@ -480,7 +480,7 @@ const R13_SEUIL = 13, R13_SCI = ['MATHS', 'PHYSIQUE', 'SVT'], R13_ISTC = ['FRANC
 const r13Sci = serie => /^(E|F\d)$/.test(serie) ? ['MATHS', 'PHYSIQUE'] : /^A[12]$/.test(serie) ? ['FRANCAIS', 'ANGLAIS', 'MATHS'] : R13_SCI;
 const r13Liste = L => L.map(m => R13_NOM[m]).join(L.length > 2 ? ', ' : ' et ').replace(/, ([^,]+)$/, ' et $1');
 const R13_NOM = { MATHS: 'maths', PHYSIQUE: 'physique-chimie', SVT: 'SVT', FRANCAIS: 'français', ANGLAIS: 'anglais', LV2: 'LV2' };
-let ihbDernierR = null;
+let ihbDernierR = null, ihbManque = [], ihbPasse = 0;
 const geOuvertes = (R, test) => { const ge = R && (R.options || []).find(o => /^Grandes écoles/.test(o.option)); return ((ge && ge.filieres) || []).filter(f => VISIBLES.includes(f.verdict) && test(f)); };
 const r13Inphb = R => geOuvertes(R, f => f.ecole === 'ESCPE' || (f.ecole === 'EPGE' && (/^LSA\b/.test(f.filiere) || /MP2I/.test(f.filiere))));
 const r13Nom = f => f.ecole === 'EPGE' && /MP2I/.test(f.filiere) ? 'EPGE : MP2I, MPI' : `${f.ecole} : ${f.filiere}`;
@@ -491,11 +491,11 @@ function r13InphbHtml(R, notes) {
   const L = r13Inphb(R); if (!L.length) return '';
   const I = window.OrimetierInphb, S = r13Sci(v('bac')), M = {}; for (const m of S) M[m] = I.mgm(notes[m]);
   const manque = S.filter(m => M[m] === null);
-  const verdict = manque.length ? `<span class="why">Il manque : ${esc(manque.map(m => ihbMatNom(m)).join(', '))}</span>`
-    : `<span class="ihb-mg">${S.map(m => `${R13_NOM[m]} ${ihbFmt(M[m])}`).join(' · ')}</span>` + (S.every(m => M[m] >= R13_SEUIL)
-      ? `<span class="ihb-ok">Tu pourrais être éligible. Prends attache avec l'école pour postuler : ${geLien('INPHB')}</span>`
-      : `<span class="why">Il faut au moins 13 en ${r13Liste(S)} pour te le suggérer.</span>`);
-  return `<p class="hint" style="margin-top:12px">Autres filières de l'INP-HB</p><p class="why" style="margin:0 0 4px">Ton Excel ne les calcule pas : on regarde tes moyennes de ${r13Liste(S)} (classe + BAC).</p><ul class="sub ihb-r13"><li>${L.map(f => `<b>${esc(r13Nom(f))}</b>`).join('<br>')}${verdict}</li></ul>`;
+  // 26 déc. (sa demande) : règle des 13 appliquée, la filière n'apparaît que si elle passe.
+  if (manque.length) { ihbManque.push(...manque.map(m => ihbMatNom(m))); return ''; }
+  if (!S.every(m => M[m] >= R13_SEUIL)) return '';
+  ihbPasse++;
+  return `<p class="hint" style="margin-top:12px">Autres filières de l'INP-HB</p><p class="why" style="margin:0 0 4px">Ton Excel ne les calcule pas : on regarde tes moyennes de ${r13Liste(S)} (classe + BAC).</p><ul class="sub ihb-r13"><li>${L.map(f => `<b>${esc(r13Nom(f))}</b>`).join('<br>')}<span class="ihb-mg">${S.map(m => `${R13_NOM[m]} ${ihbFmt(M[m])}`).join(' · ')}</span><span class="ihb-ok">Tu pourrais être éligible. Prends attache avec l'école pour postuler : ${geLien('INPHB')}</span></li></ul>`;
 }
 function r13BacHtml(R) {
   const bac = m => ihbNum(v('bac_' + m)), out = [];
@@ -504,16 +504,14 @@ function r13BacHtml(R) {
     const S = /^(E|F\d)$/.test(v('bac')) ? ['MATHS', 'PHYSIQUE'] : R13_SCI;
     const manque = S.filter(m => bac(m) === null);
     const ok = !manque.length && S.every(m => bac(m) >= R13_SEUIL);
-    out.push(`<li><span class="ihb-cy">ESATIC</span>${esa.map(f => `<b>${esc(f.filiere)}</b>`).join('<br>')}` + (manque.length ? `<span class="why">Il manque tes notes du BAC : ${esc(manque.map(m => R13_NOM[m]).join(', '))}</span>`
-      : ok ? `<span class="ihb-ok">Tu pourrais être éligible au concours de l'ESATIC. Renseigne-toi auprès de l'école : ${geLien('ESATIC')}</span>`
-      : `<span class="why">Il faut au moins 13 au BAC en ${r13Liste(S)} pour te le suggérer.</span>`) + '</li>');
+    if (manque.length) ihbManque.push(...manque.map(m => R13_NOM[m] + ' (BAC)'));
+    else if (ok) { ihbPasse++; out.push(`<li><span class="ihb-cy">ESATIC</span>${esa.map(f => `<b>${esc(f.filiere)}</b>`).join('<br>')}<span class="ihb-ok">Tu pourrais être éligible au concours de l'ESATIC. Renseigne-toi auprès de l'école : ${geLien('ESATIC')}</span></li>`); }
   }
   const ist = geOuvertes(R, f => f.ecole === 'ISTC Polytechnique');
   if (ist.length) {
     const n13 = R13_ISTC.filter(m => bac(m) !== null && bac(m) >= R13_SEUIL).length, manque = R13_ISTC.filter(m => bac(m) === null);
-    out.push(`<li><span class="ihb-cy">ISTC Polytechnique</span>${ist.map(f => `<b>${esc(f.filiere)}</b>`).join('<br>')}` + (n13 >= 3 ? `<span class="ihb-ok">Tu pourrais être éligible : tu peux postuler au concours de l'ISTC. Renseigne-toi auprès de l'école : ${geLien('ISTC')}</span>`
-      : manque.length ? `<span class="why">Il manque tes notes du BAC : ${esc(manque.map(m => R13_NOM[m]).join(', '))}</span>`
-      : `<span class="why">Il faut au moins 13 au BAC dans 3 de ces matières : français, anglais, LV2, maths, physique-chimie.</span>`) + '</li>');
+    if (n13 >= 3) { ihbPasse++; out.push(`<li><span class="ihb-cy">ISTC Polytechnique</span>${ist.map(f => `<b>${esc(f.filiere)}</b>`).join('<br>')}<span class="ihb-ok">Tu pourrais être éligible : tu peux postuler au concours de l'ISTC. Renseigne-toi auprès de l'école : ${geLien('ISTC')}</span></li>`); }
+    else if (manque.length && n13 + manque.length >= 3) ihbManque.push(...manque.map(m => R13_NOM[m] + ' (BAC)'));
   }
   return out.length ? `<p class="hint" style="margin-top:12px">ESATIC et ISTC (notes du BAC)</p><ul class="sub ihb-r13">${out.join('')}</ul>` : '';
 }
@@ -531,14 +529,21 @@ function ihbFormMaj(R) {
   box.innerHTML = `<div class="ihb-form"><p class="hint">Moyennes de 2nde, 1ère et Terminale (concours INP-HB)</p><p class="why" style="margin:0 0 6px">Tape tes moyennes annuelles de 2nde, 1ère et Terminale, sur 20. Les notes du BAC sont celles tapées plus haut. Ton résultat s'affiche dans <a href="#ihbBloc">Ta moyenne de dossier INP-HB</a>, dans tes options.</p>
 <div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div></div>`;
 }
+function ihbBilan() { // 26 déc. : une ligne courte si rien ne passe ou s'il manque des notes
+  const manque = [...new Set(ihbManque)];
+  return (manque.length ? `<p class="why ihb-manque" style="margin:6px 0 0">Pour calculer les autres filières, il manque : ${esc(manque.join(', '))}.</p>` : '')
+    + (!ihbPasse && !manque.length ? '<p class="why ihb-aucune" style="margin:6px 0 0">Pour l\'instant, tu n\'as 13 de moyenne dans aucune de ces filières.</p>' : '');
+}
 function ihbResHtml() {
   const I = window.OrimetierInphb, serie = v('bac'), notes = {}, R0 = ihbDernierR;
   for (const m of ihbMatieres(serie, R0)) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
-  const R = I.calculer(serie, notes);
+  const R = I.calculer(serie, notes).filter(r => { if (r.mg === null) { ihbManque.push(...r.manque.map(m => I.MATIERES[m])); return false; } return r.mg >= I.SEUIL; });
+  ihbPasse += R.length;
   return (R.length ? `<ul class="sub ihb-res">${R.map(r => `<li><span class="ihb-cy">${esc(r.cycle)}</span><b>${esc(r.nom)}</b>${r.confirmer ? '<span class="ihb-cf">Nom à confirmer sur le communiqué officiel.</span>' : ''}`
     + (r.mg === null ? `<span class="why">Il manque : ${esc(r.manque.map(m => I.MATIERES[m]).join(', '))}</span>`
       : `<span class="ihb-mg">${ihbFmt(r.mg)}/20</span>${r.conseil ? `<span class="ihb-ok">Tu peux postuler au concours ${esc(r.sigle)} de l'INP-HB.</span>` : ''}`) + '</li>').join('')}</ul>` : '') + r13InphbHtml(R0, notes);
 }
+function ihbResTout(R) { ihbManque = []; ihbPasse = 0; const a = ihbResHtml(), b = r13BacHtml(R || ihbDernierR); return a + b + ihbBilan(); }
 function inphbHtml(R) {
   if (!ihbEligible()) return '';
   ihbDernierR = R;
@@ -546,10 +551,10 @@ function inphbHtml(R) {
   const tete = '<p class="hint" id="ihbBloc">Ta moyenne de dossier INP-HB</p>';
   if (!etatEtab.payant) return C.length ? `<div class="ihb">${tete}<p class="res" style="font-size:14px;margin:0 0 4px">${C.length} concours INP-HB ${C.length > 1 ? 'sont ouverts' : 'est ouvert'} à ta série ${esc(serie)}.</p><p class="why" style="margin:0 0 10px">Le calcul de ta moyenne pour chaque concours, avec le conseil de postuler, est dans le diagnostic complet (payant).</p></div>`
     : `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p></div>`;
-  if (!C.length && !autres.length) return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p>${r13BacHtml(R)}</div>`;
+  ihbManque = []; ihbPasse = 0;
+  if (!C.length && !autres.length) { const b = r13BacHtml(R); return `<div class="ihb">${tete}<p class="why">Ce calcul ne prévoit pas de concours INP-HB pour la série ${esc(serie)}.</p>${b}${b ? '' : ihbBilan()}</div>`; }
   return `<div class="ihb">${tete}<p class="why" style="margin:0 0 6px">Tes moyennes de 2nde, 1ère et Terminale se tapent dans le formulaire, rubrique BAC (<a href="#ihbForm">y aller</a>). À partir de ${I.SEUIL} de moyenne, tu peux postuler au concours.</p>
-<div id="ihbRes">${ihbResHtml()}</div>
-${r13BacHtml(R)}
+<div id="ihbRes">${ihbResTout(R)}</div>
 <details><summary>Comment c'est calculé</summary><p class="why">Par matière : moyenne de classe = (2nde × 2 + 1ère × 3 + Tle × 5) ÷ 10, puis moyenne de la matière = (moyenne de classe + note du BAC × 3) ÷ 4. Chaque concours fait ensuite sa propre moyenne de ces matières, avec ses coefficients. Pour les filières que ton Excel ne couvre pas, l'ESATIC et l'ISTC, on regarde si tu as au moins 13 dans les matières demandées : c'est une indication, pas une garantie.</p></details></div>`;
 }
 function etabHtml(P, R) {
@@ -862,7 +867,7 @@ fetch('simulateur/diagnostic-data.json').then(r => { if (!r.ok) throw new Error(
   FAMS_FP = moteur.famillesMetiers(); FAMS_SUP = moteur.famillesSup(); FAMS = FAMS_FP;
   $('famCases').addEventListener('click', actionFamille);
   $('out').addEventListener('change', ev => { if (ev.target.id === 'modePayant') { etatEtab.payant = ev.target.checked; calculer(); } }); // provisoire, en attendant le paiement
-  $('out').addEventListener('input', ev => { const el = ev.target; if (!el.classList.contains('ihb-in')) return; const m = el.dataset.m; (etatInphb.notes[m] = etatInphb.notes[m] || {})[el.dataset.k] = el.value; try { localStorage.setItem(IHB_CLE, JSON.stringify(etatInphb)); } catch (_) {} if ($('ihbRes')) $('ihbRes').innerHTML = ihbResHtml(); });
+  $('out').addEventListener('input', ev => { const el = ev.target; if (!el.classList.contains('ihb-in')) return; const m = el.dataset.m; (etatInphb.notes[m] = etatInphb.notes[m] || {})[el.dataset.k] = el.value; try { localStorage.setItem(IHB_CLE, JSON.stringify(etatInphb)); } catch (_) {} if ($('ihbRes')) $('ihbRes').innerHTML = ihbResTout(); });
   $('out').addEventListener('click', ev => { const b = ev.target.closest('[data-etab]'); if (!b) return; etatEtab.ouvert = etatEtab.ouvert === b.dataset.etab ? null : b.dataset.etab; calculer(); });
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('orimetier-simulateur-v1') || 'null'); } catch (_) {}
