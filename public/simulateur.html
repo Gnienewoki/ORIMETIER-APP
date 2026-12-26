@@ -691,8 +691,54 @@ function ajusterResultat(r) {
     for (const k of ['option', 'titre']) if (o[k] === 'BTS') o[k] = BTS_TITRE;
     Object.values(o).forEach(go); };
   go(r);
+  geFiltre13(r);
   for (const l of r.tableau || []) { const s = sitesDe(l.option, l.items); if (s.length) l.sites = s; }
   return r;
+}
+// 26 déc. (sa décision, 08:01) : la liste « Grandes écoles publiques » suit la même règle des 13 que le bloc INP-HB.
+// Une filière sous 13 ou dont il manque une note n'apparaît pas ; une filière qu'aucun calcul ne couvre reste.
+const GE_EXCEL = [
+  [f => f.ecole === 'ESCAE' && /\(GAE\)/.test(f.filiere), ['gae_fca', 'gae']],
+  [f => f.ecole === 'ESCAE' && /\(FCA\)/.test(f.filiere), ['gae_fca', 'fca']],
+  [f => ['ESI', 'ESTP', 'ESMG', 'ESAS'].includes(f.ecole), ['dts']],
+  [f => f.ecole === 'ESA', ['tsa']],
+  [f => f.ecole === 'EPGE' && /^BCPST/.test(f.filiere), ['bcpst']],
+  [f => f.ecole === 'EPGE' && /^ECG/.test(f.filiere), ['ecg']],
+  [f => f.ecole === 'EPGE' && /^PCSI/.test(f.filiere), ['pcsi', 'mpsi_pcsi']],
+  [f => f.ecole === 'EPGE' && /MP2I/.test(f.filiere), ['mpsi', 'mpsi_pcsi']]
+];
+function ge13Etat(f, serie, calc, notes) { // 'ok' | 'sous' | 'manque' | 'libre'
+  const I = window.OrimetierInphb, bac = m => ihbNum(v('bac_' + m)), etats = [];
+  const regle = GE_EXCEL.find(([t]) => t(f));
+  if (regle) for (const id of regle[1]) { const c = calc.find(x => x.id === id); if (c) etats.push(c.mg === null ? 'manque' : c.mg >= I.SEUIL ? 'ok' : 'sous'); }
+  if (f.ecole === 'ESCPE' || (f.ecole === 'EPGE' && (/^LSA\b/.test(f.filiere) || /MP2I/.test(f.filiere)))) {
+    const S = r13Sci(serie), M = S.map(m => I.mgm(notes[m]));
+    etats.push(M.some(x => x === null) ? 'manque' : M.every(x => x >= R13_SEUIL) ? 'ok' : 'sous');
+  }
+  if (f.ecole === 'ESATIC') {
+    const S = /^(E|F\d)$/.test(serie) ? ['MATHS', 'PHYSIQUE'] : R13_SCI;
+    etats.push(S.some(m => bac(m) === null) ? 'manque' : S.every(m => bac(m) >= R13_SEUIL) ? 'ok' : 'sous');
+  }
+  if (f.ecole === 'ISTC Polytechnique') {
+    const n13 = R13_ISTC.filter(m => bac(m) !== null && bac(m) >= R13_SEUIL).length, vide = R13_ISTC.filter(m => bac(m) === null).length;
+    etats.push(n13 >= 3 ? 'ok' : n13 + vide >= 3 ? 'manque' : 'sous');
+  }
+  return !etats.length ? 'libre' : etats.includes('ok') ? 'ok' : etats.includes('manque') ? 'manque' : 'sous';
+}
+function geFiltre13(r) {
+  if (!ihbEligible() || !r.tableau) return;
+  const l = r.tableau.find(x => x.option === 'Grandes écoles publiques'), ge = (r.options || []).find(o => /^Grandes écoles/.test(o.option));
+  if (!l || !ge) return;
+  const F = (ge.filieres || []).filter(f => f.verdict !== 'non' && f.verdict !== 'ferme');
+  if (F.length !== l.items.length) return; // sécurité : on ne filtre que si chaque ligne retrouve sa filière
+  const I = window.OrimetierInphb, serie = v('bac'), notes = {};
+  for (const m of ['MATHS', 'PHYSIQUE', 'SVT', 'MT', 'ECO', 'FRANCAIS', 'ANGLAIS']) { const o = {}; for (const [k] of IHB_COL) o[k] = ihbNum(ihbVal(m, k)); notes[m] = o; }
+  const calc = I.calculer(serie, notes), E = F.map(f => ge13Etat(f, serie, calc, notes));
+  l.items = l.items.filter((_, i) => E[i] === 'ok' || E[i] === 'libre');
+  const n = [];
+  if (E.includes('manque')) n.push("D'autres filières peuvent s'ajouter : tape tes moyennes de 2nde, 1ère et Terminale et tes notes du BAC (voir Ta moyenne de dossier INP-HB).");
+  if (!l.items.length && !E.includes('manque')) n.push("Pour l'instant, tu n'as 13 de moyenne dans aucune de ces filières.");
+  if (n.length) l.note = [l.note, ...n].filter(Boolean).join(' ');
 }
 const sitesHtml = l => l.sites ? `<p class="why sites" style="margin:6px 0 0">Sites officiels : ${l.sites.map(([n, u]) => `${esc(n)} <a href="https://${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' · ')}</p>` : '';
 function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et 17 en tableau Options | Conditions
