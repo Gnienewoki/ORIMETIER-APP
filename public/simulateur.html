@@ -530,8 +530,9 @@ function ihbFormMaj(R) {
 <div class="scroll"><table class="notes"><thead><tr><th>Matière</th>${COL.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div></div>`;
 }
 function ihbBilan() { // 26 déc. : une ligne courte si rien ne passe ou s'il manque des notes
-  const manque = [...new Set(ihbManque)];
-  return (manque.length ? `<p class="why ihb-manque" style="margin:6px 0 0">Pour calculer les autres filières, il manque : ${esc(manque.join(', '))}.</p>` : '')
+  const nom = x => { const t = String(x).replace(/ \(BAC\)$/, '').toLowerCase(); return t === 'mathématiques' ? 'maths' : t === 'physique' ? 'physique-chimie' : t === 'svt' ? 'SVT' : t === 'lv2' ? 'LV2' : t; };
+  const manque = [...new Set(ihbManque.map(nom))];
+  return (manque.length ? `<p class="why ihb-manque" style="margin:6px 0 0">Pour voir les autres filières où tu peux avoir 13, il manque des notes (moyennes de classe ou BAC) en : ${esc(manque.join(', '))}.</p>` : '')
     + (!ihbPasse && !manque.length ? '<p class="why ihb-aucune" style="margin:6px 0 0">Pour l\'instant, tu n\'as 13 de moyenne dans aucune de ces filières.</p>' : '');
 }
 function ihbResHtml() {
