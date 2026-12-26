@@ -669,12 +669,32 @@ function lectureHtml(L) {
 ${bil ? `<p class="hint">Tes moyennes et tes bilans</p><ul class="mentions">${bil}</ul>` : ''}
 <p class="hint">Options sous ton niveau</p><p class="why" style="margin:0">${esc(L.sous_le_niveau)}</p></details>`;
 }
+// 26 déc. (sa demande) : rubrique BTS renommée, sites officiels des universités et grandes écoles publiques.
+// Adresses vérifiées le 26 déc. 2026 (site de l'établissement, fiches du ministère de l'Enseignement supérieur, WHED/IAU).
+const SITES_UNIV = { UFHB: 'univ-fhb.edu.ci', UAO: 'univ-ao.edu.ci', UPGC: 'univ-pgc.edu.ci', UVCI: 'uvci.edu.ci', UBOND: 'ubkou.edu.ci', UMAN: 'univ-man.edu.ci', UJLOG: 'ujlog.edu.ci', UNA: 'www.univ-na.ci', USP: 'usp.edu.ci' };
+const SITES_GE = { INPHB: ['INP-HB', 'inphb.edu.ci', ['ESCAE', 'ESI', 'ESTP', 'ESMG', 'ESCPE', 'ESA', 'ESAS', 'EPGE']], ESATIC: ['ESATIC', 'esatic.ci', ['ESATIC']], ISTC: ['ISTC Polytechnique', 'www.istcpolytechnique.ci', ['ISTC']] };
+const BTS_TITRE = 'BTS dans les établissements publics';
+function sitesDe(option, items) {
+  const t = (items || []).join(' | '), a = (k) => new RegExp('\\b' + k + '\\b').test(t);
+  if (option === 'Université publique') return Object.keys(SITES_UNIV).filter(a).map(k => [k, SITES_UNIV[k]]);
+  if (option === 'Grandes écoles publiques') return Object.values(SITES_GE).filter(g => g[2].some(a)).map(g => [g[0], g[1]]);
+  return [];
+}
+function ajusterResultat(r) {
+  const vu = new Set(), go = o => { if (!o || typeof o !== 'object' || vu.has(o)) return; vu.add(o);
+    for (const k of ['option', 'titre']) if (o[k] === 'BTS') o[k] = BTS_TITRE;
+    Object.values(o).forEach(go); };
+  go(r);
+  for (const l of r.tableau || []) { const s = sitesDe(l.option, l.items); if (s.length) l.sites = s; }
+  return r;
+}
+const sitesHtml = l => l.sites ? `<p class="why sites" style="margin:6px 0 0">Sites officiels : ${l.sites.map(([n, u]) => `${esc(n)} <a href="https://${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(' · ')}</p>` : '';
 function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et 17 en tableau Options | Conditions
   const pay = etatEtab.payant;
   const det = l => {
     const n = l.items.length, note = l.note ? `<p class="why" style="margin:4px 0 0">${esc(l.note)}</p>` : '';
     if (!n) return note;
-    if (pay) return `<ul class="sub">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${note}`;
+    if (pay) return `<ul class="sub">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${sitesHtml(l)}${note}`;
     const mot = /^(Concours|CTAA)/.test(l.option) ? 'concours' : /^Lycées/.test(l.option) ? (n > 1 ? 'lycées' : 'lycée') : (n > 1 ? 'filières' : 'filière');
     return `<p class="why" style="margin:4px 0 0">Tu es éligible à <b>${n} ${mot}</b>. Le détail est dans le diagnostic complet (payant).</p>${note}`;
   };
@@ -688,7 +708,7 @@ let dernierR = null, nomEleve = '';
 const sansSens = t => { let x = String(t); for (const [k, sens] of Object.entries(SIGLES)) { x = x.split(` (${sens})`).join('').split(`(${k}, ${sens})`).join(`(${k})`).split(`${k}, ${sens}`).join(k); } return x; };
 function docModele(R, choix) {
   const T = (R && R.tableau) || [];
-  let rub = T.map(l => ({ titre: l.option, demarche: [l.conditions, l.demarche].filter(Boolean).join('. ').replace(/\.\./g, '.'), lignes: (l.items || []).slice(), note: l.note || '' }));
+  let rub = T.map(l => ({ titre: l.option, demarche: [l.conditions, l.demarche].filter(Boolean).join('. ').replace(/\.\./g, '.'), lignes: (l.items || []).slice(), note: [l.sites ? 'Sites officiels : ' + l.sites.map(([n, u]) => n + ' ' + u).join(' · ') : '', l.note || ''].filter(Boolean).join(' ') }));
   const ihb = document.querySelector('#out .ihb');
   if (ihb && $('ihbRes')) {
     const lignes = [...ihb.querySelectorAll('li')].map(li => sansSens([...li.children].map(c => c.textContent.trim()).filter(Boolean).join(' · ')));
@@ -764,7 +784,7 @@ function calculer() {
   const e = lire();
   try { localStorage.setItem('orimetier-simulateur-v1', JSON.stringify(Object.fromEntries(ids().map(i => [i, $(i).value])))); } catch (_) {}
   let r;
-  try { r = moteur.diagnostiquer(e); dernierR = r; } catch (err) { $('out').innerHTML = `<p class="err">Le moteur a planté : ${esc(err.message)}</p>`; return; }
+  try { r = ajusterResultat(moteur.diagnostiquer(e)); dernierR = r; } catch (err) { $('out').innerHTML = `<p class="err">Le moteur a planté : ${esc(err.message)}</p>`; return; }
   const M = r.moyennes;
   const ouvertes = r.options.filter(o => o.verdict !== 'ferme').sort((a, b) => RANG[a.verdict] - RANG[b.verdict]);
   const fermees = r.options.filter(o => o.verdict === 'ferme');
