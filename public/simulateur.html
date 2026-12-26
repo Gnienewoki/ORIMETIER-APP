@@ -262,7 +262,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const M3 = [['cf', 'Français'], ['orth', 'Orthographe'], ['m', 'Maths'], ['pc', 'Physique-chimie'], ['svt', 'SVT'], ['a', 'Anglais'], ['hg', 'Histoire-géo'], ['lv2', 'LV2']];
 const BAC1 = ['MATHS', 'PHYSIQUE', 'SVT', 'FRANCAIS', 'ANGLAIS', 'PHILOSOPHIE', 'HISTOIRE_GEO'];
 // 25 déc. (sa décision) : LV1 = anglais (déjà demandé) et une seule LV2 (allemand ou espagnol) : plus de champs LV1, ALLEMAND, ESPAGNOL.
-const BAC2 = ['LV2', 'CHIMIE', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
+// 26 déc. (sa demande) : physique-chimie est une seule discipline : un seul champ « Physique-chimie », plus de champ Chimie à part.
+const BAC2 = ['LV2', 'ECONOMIE', 'SPECIALITE', 'ARTS_PLASTIQUES', 'MUSIQUE'];
 // Le moteur garde ses matières : LV1 prend la note d'anglais, ALLEMAND et ESPAGNOL prennent la note de LV2.
 // 25 déc. (sa demande) : chaque sigle des résultats est suivi de sa signification, à sa première apparition.
 // Seuls les sigles vérifiés sont ici (DETTM non confirmé : laissé seul ; DASI, RTEL, TWIN donnés par lui le 25 déc.).
@@ -304,11 +305,11 @@ function siglesDeplies(root) {
   }
 }
 // 25 déc. 13:08 : la note de LV2 n'ouvre que les filières de la langue choisie (« Ta LV2 »).
-const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; const lg = v('bac_lv2_langue'); if (nb.LV2 !== undefined && lg === 'allemand') nb.ALLEMAND = nb.LV2; if (nb.LV2 !== undefined && lg === 'espagnol') nb.ESPAGNOL = nb.LV2; return nb; };
+const bacDerives = nb => { if (nb.ANGLAIS !== undefined) nb.LV1 = nb.ANGLAIS; if (nb.PHYSIQUE !== undefined) nb.CHIMIE = nb.PHYSIQUE; const lg = v('bac_lv2_langue'); if (nb.LV2 !== undefined && lg === 'allemand') nb.ALLEMAND = nb.LV2; if (nb.LV2 !== undefined && lg === 'espagnol') nb.ESPAGNOL = nb.LV2; return nb; };
 // Même chose à l'affichage des notes manquantes : « allemand », « espagnol » → LV2, « LV1 » → anglais.
-const notesLib = h => h.replace(/((?:notes à saisir|Notes à remplir) : )([^)<.]+)/g, (t, a, l) => { const vu = new Set(), out = []; for (const x of l.split(', ')) { const y = /^(allemand|espagnol)$/i.test(x) ? `LV2 (${x.toLowerCase()})` : x === 'LV1' ? (/^Notes/.test(a) ? 'Anglais' : 'anglais') : x; const k = y.toLowerCase(); if (!vu.has(k)) { vu.add(k); out.push(y); } } return a + out.join(', '); });
+const notesLib = h => h.replace(/((?:notes à saisir|Notes à remplir) : )([^)<.]+)/g, (t, a, l) => { const vu = new Set(), out = []; for (const x of l.split(', ')) { const y = /^(allemand|espagnol)$/i.test(x) ? `LV2 (${x.toLowerCase()})` : x === 'LV1' ? (/^Notes/.test(a) ? 'Anglais' : 'anglais') : /^(physique|chimie)$/i.test(x) ? (/^Notes/.test(a) ? 'Physique-chimie' : 'physique-chimie') : x; const k = y.toLowerCase(); if (!vu.has(k)) { vu.add(k); out.push(y); } } return a + out.join(', '); });
 const BT = ['MATHS', 'FRANCAIS', 'ANGLAIS', 'PHYSIQUE', 'SVT'];
-const nom = k => k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
+const nom = k => k === 'PHYSIQUE' ? 'Physique-chimie' : k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
 const LBL = { oui: 'Oui', oui_concours: 'Oui, soumis à concours', oui_condition: 'Oui, soumis à condition', a_completer: 'À compléter', non_recommande: 'Déconseillé', non: 'Non', ferme: 'Fermé' };
 const VISIBLES = ['oui', 'oui_concours', 'oui_condition', 'a_completer', 'non_recommande'];
 const RANG = { oui: 0, oui_concours: 0, oui_condition: 1, a_completer: 2, non_recommande: 3, non: 4, ferme: 5 };
@@ -692,6 +693,7 @@ function ajusterResultat(r) {
     Object.values(o).forEach(go); };
   go(r);
   geFiltre13(r);
+  for (const l of r.tableau || []) l.items = (l.items || []).map(notesLib); // noms des matières manquantes aussi dans l'impression et le PDF
   for (const l of r.tableau || []) { const s = sitesDe(l.option, l.items); if (s.length) l.sites = s; }
   return r;
 }
