@@ -426,7 +426,8 @@ function pageUniversite(p) {
   const title = [`${court} (${u.code}) : filières et conditions d'accès`, `${court} (${u.code}) : conditions d'accès`, `${court} : filières et conditions d'accès`, `${u.code} : filières et conditions d'accès`]
     .find((t) => t.length <= 70) || cut(court, 68);
   const description = cut(`${u.nom} : ${filieres.length} filières pour les nouveaux bacheliers, séries du BAC acceptées, âge maximum et moyennes demandées, débouchés.`, 158);
-  const rows = filieres.map((f) => `<tr><th scope="row">${esc(f.nom)}</th><td>${esc(f.bac)}</td><td>${esc(f.age)}</td><td>${esc(f.criteres)}</td></tr>`).join('\n');
+  const nd = (v) => (!v || /^\s*-\s*$/.test(v)) ? 'Non précisé' : v;
+  const rows = filieres.map((f) => `<tr><th scope="row">${esc(f.nom)}</th><td>${esc(nd(f.bac))}</td><td>${esc(nd(f.age))}</td><td>${esc(nd(f.criteres))}</td></tr>`).join('\n');
   const debs = filieres.filter((f) => debByNom[f.nom]);
   const autres = univPages.filter((x) => x !== p);
   const body = `
