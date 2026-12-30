@@ -712,20 +712,27 @@ function ajusterResultat(r) {
   return r;
 }
 // 30 déc. (sa règle) : filières techniques = tertiaires G1, G2, AB (le BAC de AB s'appelle BAC B, jamais « BAC AB »)
-// et industrielles T1 (BAC E, F1, F2, F3), T2 (BAC F4), T3 (BAC F7). Plus de seconde F2 à part ni de BAC H.
+// et industrielles T1 (BAC E, F1, F2, F3), T2 (BAC F4), T3 (BAC F7). La seconde F2 reste au privé, à part. Plus de BAC H.
 // moteur.js et diagnostic-data.json restent tels quels : on corrige ici ce qui s'affiche.
 const TITRE_BAC_TECH = 'BAC technique (G1, G2, E, F1 à F4, F7)';
 const SERIE_LIB = { G1: 'G1 : BAC G1', G2: 'G2 : BAC G2', AB: 'AB : BAC B', T1: 'T1 : BAC E, F1, F2 ou F3', T2: 'T2 : BAC F4', T3: 'T3 : BAC F7' };
 function seriesTechniques(r) {
   if (r.profil && /^BAC technique \(/.test(r.profil.profil || '')) r.profil = Object.assign({}, r.profil, { profil: TITRE_BAC_TECH });
   if (!r.tableau) return;
+  const T = [];
   for (const l of r.tableau) {
-    if (l.option === 'Séries techniques G1, G2, AB, F2') { l.option = 'Séries techniques tertiaires'; l.items = (l.items || []).filter(x => x !== 'F2'); }
-    else if (l.option === 'Séries techniques T1, T2, T3') l.option = 'Séries techniques industrielles';
-    else continue;
-    l.items = l.items.map(x => SERIE_LIB[x] || x);
+    if (l.option === 'Séries techniques G1, G2, AB, F2') {
+      // 30 déc. 12:54 (sa règle) : la seconde F2 reste, au privé seulement, à part de la seconde T1.
+      const f2 = (l.items || []).includes('F2');
+      const tert = Object.assign({}, l, { option: 'Séries techniques tertiaires', items: l.items.filter(x => x !== 'F2').map(x => SERIE_LIB[x] || x) });
+      if (tert.items.length) T.push(tert);
+      if (f2) T.push(Object.assign({}, l, { option: 'Seconde F2 au privé', items: ['F2 : BAC F2 (électronique), au privé seulement, à part de la seconde T1'] }));
+      continue;
+    }
+    if (l.option === 'Séries techniques T1, T2, T3') { l.option = 'Séries techniques industrielles'; l.items = l.items.map(x => SERIE_LIB[x] || x); }
+    T.push(l);
   }
-  r.tableau = r.tableau.filter(l => !(l.option === 'Séries techniques tertiaires' && !l.items.length));
+  r.tableau = T;
 }
 // 26 déc. (sa décision, 08:01) : la liste « Grandes écoles publiques » suit la même règle des 13 que le bloc INP-HB.
 // Une filière sous 13 ou dont il manque une note n'apparaît pas ; une filière qu'aucun calcul ne couvre reste.
