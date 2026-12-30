@@ -49,6 +49,17 @@ const { DATA, FICHES, CONDITIONS_ACCES, CONDITIONS_COMMUNES, ALIASES, CONCOURS_D
 
 // ---------- Outils ----------
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+function chapoVille(v, nbForm, dipOrd) {
+  const parts = [];
+  if (v.univ.length) parts.push(v.univ.length > 1 ? `${v.univ.length} universités publiques` : '1 université publique');
+  if (v.ge.length) parts.push(v.ge.length > 1 ? `${v.ge.length} grandes écoles publiques` : '1 grande école publique');
+  const n = v.etabs.size;
+  if (n) parts.push(`${n} établissement${n > 1 ? 's' : ''} public${n > 1 ? 's' : ''} de l'enseignement technique et de la formation professionnelle (${nbForm} formation${nbForm > 1 ? 's' : ''}${dipOrd.length ? ' : ' + dipOrd.join(', ') : ''})`);
+  const liste = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts[parts.length - 1] : parts[0];
+  return `À ${v.nom}, ORIMETIER référence ${liste}.`;
+}
+
 function slugify(s, max = 80) {
   let out = norm(s).replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   if (out.length > max) out = out.slice(0, max).replace(/-[^-]*$/, '');
@@ -588,9 +599,9 @@ function pageVille(v) {
   const memeRegion = v.region ? villePages.filter((x) => x !== v && x.region === v.region) : [];
   const body = `
     <article class="f-article">
-      <p class="f-sur-titre">${v.region && v.region !== v.nom ? 'Région ' + esc(v.region) : 'Côte d\'Ivoire'}</p>
+      <p class="f-sur-titre">${v.region ? 'Région ' + esc(v.region) : 'Côte d\'Ivoire'}</p>
       <h1>Se former à ${esc(v.nom)} : établissements et formations</h1>
-      <p class="f-chapo">${v.univ.length ? `${v.univ.length > 1 ? 'Universités publiques' : 'Université publique'}, ` : ''}${v.ge.length ? 'grandes écoles, ' : ''}${v.etabs.size} établissement${v.etabs.size > 1 ? 's' : ''} public${v.etabs.size > 1 ? 's' : ''} de l'enseignement technique et de la formation professionnelle (${nbForm} formations${dipOrd.length ? ' : ' + dipOrd.join(', ') : ''}) référencés sur ORIMETIER à ${esc(v.nom)}.</p>
+      <p class="f-chapo">${esc(chapoVille(v, nbForm, dipOrd))}</p>
 ${v.univ.length ? `
       <section class="f-bloc">
         <h2>${v.univ.length > 1 ? 'Universités publiques' : 'Université publique'}</h2>
