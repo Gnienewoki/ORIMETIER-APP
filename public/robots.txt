@@ -1,0 +1,8 @@
+# ORIMETIER — consignes pour les moteurs de recherche
+# Tout le site public peut être lu. La page de connexion (espaces.html)
+# porte elle-même une balise « noindex » : elle reste lisible pour que
+# Google voie cette balise.
+User-agent: *
+Allow: /
+
+Sitemap: https://orimetier.com/sitemap.xml

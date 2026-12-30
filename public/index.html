@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="description" content="ORIMETIER : explorez les établissements, les filières et les concours de Côte d'Ivoire, puis choisissez votre parcours.">
+<!-- Référencement Google : adresse officielle, aperçu de partage (WhatsApp, Facebook) -->
+<link rel="canonical" href="https://orimetier.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ORIMETIER">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="ORIMETIER — Choisissez votre avenir">
+<meta property="og:description" content="ORIMETIER : explorez les établissements, les filières et les concours de Côte d'Ivoire, puis choisissez votre parcours.">
+<meta property="og:url" content="https://orimetier.com/">
+<meta property="og:image" content="https://orimetier.com/images/og-orimetier.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ORIMETIER, choisissez votre avenir : orientation scolaire et professionnelle en Côte d'Ivoire">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://orimetier.com/#organisation", "name": "ORIMETIER", "url": "https://orimetier.com/", "logo": "https://orimetier.com/icons/icon-512.png", "slogan": "Choisissez votre avenir", "areaServed": {"@type": "Country", "name": "Côte d'Ivoire"}}, {"@type": "WebSite", "@id": "https://orimetier.com/#site", "name": "ORIMETIER", "url": "https://orimetier.com/", "inLanguage": "fr", "publisher": {"@id": "https://orimetier.com/#organisation"}}]}</script>
 <title>ORIMETIER — Choisissez votre avenir</title>
 <script>
 // Lien « mot de passe oublié » (APP_URL/#reset=<jeton>, envoyé par l'Edge Function
@@ -89,6 +103,23 @@ if(/^#reset=/.test(window.location.hash)){
       </div>
     </div>
   </nav>
+
+  <!-- Présentation (référencement Google, 30/12/2026) : un vrai texte lisible par les moteurs
+       de recherche, sous la bande des niveaux. Texte à valider par le propriétaire. -->
+  <section class="a-presentation" aria-labelledby="a-presentation-titre">
+    <div class="a-presentation-in">
+      <h2 id="a-presentation-titre">La plateforme d'orientation scolaire et professionnelle en Côte d'Ivoire</h2>
+      <p>ORIMETIER rassemble au même endroit les filières, les établissements et les concours accessibles après la 3ème, le BEPC, le BAC, un CAP ou un BT : enseignement général, enseignement technique et formation professionnelle, universités et grandes écoles, concours de l'État.</p>
+      <p>Élève, parent ou inspecteur d'orientation, consulte l'annuaire librement, passe le test d'orientation et découvre avec le simulateur les options ouvertes selon ton profil. ORIMETIER est pensé dans la région de l'Indénié-Djuablin, pour les élèves de toute la Côte d'Ivoire.</p>
+      <ul class="a-presentation-liens">
+        <li><a href="technique.html">Technique et formation professionnelle</a></li>
+        <li><a href="superieur.html">Universités et grandes écoles</a></li>
+        <li><a href="concours.html">Concours après le BEPC ou le BAC</a></li>
+        <li><a href="general.html">Enseignement général</a></li>
+        <li><a href="test.html">Test d'orientation</a></li>
+      </ul>
+    </div>
+  </section>
 
   <!-- Pied de page : affiché sur tablette et téléphone uniquement (voir accueil.css). -->
   <footer class="a-pied">
