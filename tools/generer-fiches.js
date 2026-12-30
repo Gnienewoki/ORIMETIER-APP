@@ -647,8 +647,49 @@ ${CTA}
   return { urlPath, html: page({ urlPath, title: "Formations par ville en Côte d'Ivoire : où se former", description: cut("Où se former en Côte d'Ivoire, ville par ville : lycées professionnels et techniques (CAP, BT, BTS), universités et grandes écoles publiques, filières proposées.", 158), crumbs: [['/index.html', 'Accueil'], [urlPath, 'Formations par ville']], body }) };
 }
 
+
+// ---------- Guides ----------
+const { GUIDES, SOURCES } = require('./guides.js');
+const CRUMB_G = ['/guides.html', 'Guides'];
+function pageGuide(g) {
+  const urlPath = `/guides/${g.slug}.html`;
+  const body = `
+    <article class="f-article f-guide">
+      <p class="f-sur-titre">Guide · mis à jour le ${esc(g.maj)}</p>
+      <h1>${esc(g.titre)}</h1>
+      <p class="f-chapo">${esc(g.chapo)}</p>
+${g.sections.map(([t, h]) => `
+      <section class="f-bloc">
+        <h2>${esc(t)}</h2>${h}
+      </section>`).join('')}
+${CTA}
+      <section class="f-bloc f-sources">
+        <h2>Sources</h2>
+        <ul>${g.sources.map((k) => `<li><a href="${SOURCES[k][1]}" rel="noopener" target="_blank">${esc(SOURCES[k][0])}</a></li>`).join('')}<li>Annuaire ORIMETIER : conditions d'accès des filières et des concours (pages liées dans ce guide).</li></ul>
+      </section>
+      <section class="f-bloc">
+        <h2>Autres guides</h2>
+        <ul class="f-liens">${GUIDES.filter((x) => x.slug !== g.slug).map((x) => `<li><a href="/guides/${x.slug}.html">${esc(x.titre)}</a></li>`).join('')}<li><a href="/guides.html">Tous les guides</a></li></ul>
+      </section>
+    </article>`;
+  return { urlPath, html: page({ urlPath, title: g.title, description: cut(g.description, 158), crumbs: [['/index.html', 'Accueil'], CRUMB_G, [urlPath, cut(g.titre, 50)]], body }) };
+}
+function pageListeGuides() {
+  const urlPath = '/guides.html';
+  const body = `
+    <article class="f-article">
+      <h1>Guides d'orientation en Côte d'Ivoire</h1>
+      <p class="f-chapo">Des réponses claires aux questions que se posent les élèves et les parents, après le BEPC, après le BAC ou après un échec.</p>
+      <section class="f-bloc">
+        <ul class="f-liste-guides">${GUIDES.map((g) => `<li><a href="/guides/${g.slug}.html">${esc(g.titre)}</a><p>${esc(g.description)}</p></li>`).join('')}</ul>
+      </section>
+${CTA}
+    </article>`;
+  return { urlPath, html: page({ urlPath, title: "Guides d'orientation en Côte d'Ivoire : BEPC, BAC, concours", description: cut("Guides ORIMETIER : que faire après le BEPC, que faire après un échec au BEPC ou au BAC, concours, formation professionnelle. Réponses claires et sources officielles.", 158), crumbs: [['/index.html', 'Accueil'], CRUMB_G], body }) };
+}
+
 // ---------- Écriture ----------
-for (const dir of ['fiche-filiere', 'fiche-concours', 'fiche-universite', 'fiche-grande-ecole', 'ville']) {
+for (const dir of ['fiche-filiere', 'fiche-concours', 'fiche-universite', 'fiche-grande-ecole', 'ville', 'guides']) {
   const d = path.join(PUB, dir);
   if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.html')) fs.unlinkSync(path.join(d, f));
 }
@@ -658,23 +699,25 @@ for (const p of concoursPages) out.push(pageConcours(p));
 for (const p of univPages) out.push(pageUniversite(p));
 for (const p of gePages) out.push(pageGrandeEcole(p));
 for (const v of villePages) out.push(pageVille(v));
-out.push(pageListeFilieres(), pageListeConcours(), pageListeSuperieur(), pageListeVilles());
+for (const g of GUIDES) out.push(pageGuide(g));
+out.push(pageListeFilieres(), pageListeConcours(), pageListeSuperieur(), pageListeVilles(), pageListeGuides());
 for (const o of out) writeFile(o.urlPath.slice(1), o.html);
 
 // ---------- Sitemap ----------
 const base = [
   ['/', '1.0'], ['/simulateur.html', '0.9'], ['/technique.html', '0.8'], ['/superieur.html', '0.8'],
   ['/concours.html', '0.8'], ['/general.html', '0.8'], ['/test.html', '0.7'], ['/liens-formation.html', '0.6'],
-  ['/liste-filieres.html', '0.8'], ['/liste-concours.html', '0.8'], ['/liste-superieur.html', '0.8'], ['/liste-villes.html', '0.8'],
+  ['/liste-filieres.html', '0.8'], ['/liste-concours.html', '0.8'], ['/liste-superieur.html', '0.8'], ['/liste-villes.html', '0.8'], ['/guides.html', '0.8'],
 ];
 const urls = base.map(([u, pr]) => [u, pr])
   .concat(filierePages.map((p) => [`/fiche-filiere/${p.slug}.html`, '0.6']))
   .concat(concoursPages.map((p) => [`/fiche-concours/${p.slug}.html`, '0.6']))
   .concat(univPages.map((p) => [`/fiche-universite/${p.slug}.html`, '0.7']))
   .concat(gePages.map((p) => [`/fiche-grande-ecole/${p.slug}.html`, '0.7']))
-  .concat(villePages.map((v) => [`/ville/${v.slug}.html`, '0.7']));
+  .concat(villePages.map((v) => [`/ville/${v.slug}.html`, '0.7']))
+  .concat(GUIDES.map((g) => [`/guides/${g.slug}.html`, '0.8']));
 writeFile('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(([u, pr]) => `  <url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod><priority>${pr}</priority></url>`).join('\n')
   + '\n</urlset>\n');
 
-console.log(`Filières : ${filierePages.length} pages · Concours : ${concoursPages.length} pages · Universités : ${univPages.length} · Grandes écoles : ${gePages.length} · Villes : ${villePages.length} · Sitemap : ${urls.length} adresses`);
+console.log(`Filières : ${filierePages.length} pages · Concours : ${concoursPages.length} pages · Universités : ${univPages.length} · Grandes écoles : ${gePages.length} · Villes : ${villePages.length} · Guides : ${GUIDES.length} · Sitemap : ${urls.length} adresses`);
