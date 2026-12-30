@@ -1,0 +1,45 @@
+/* ============================================================
+   ORIMETIER — Pages fiches générées (fiche-filiere/, fiche-concours/,
+   liste-filieres.html, liste-concours.html). Complète accueil.css
+   (en-tête, couleurs). Pages faites pour être lues par Google sans JavaScript.
+   ============================================================ */
+.f-main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:18px 24px 40px;}
+.f-fil{font-size:13px;color:var(--a-gris);margin:0 0 14px;line-height:1.5;}
+.f-fil a{color:var(--a-vert);text-decoration:underline;text-underline-offset:2px;}
+.f-article{background:#fff;border:1px solid var(--a-bordure);border-radius:14px;padding:26px 28px;}
+.f-sur-titre{margin:0 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--a-orange-texte);}
+.f-article h1{margin:0 0 12px;font-size:26px;line-height:1.25;font-weight:800;color:var(--a-vert);}
+.f-chapo{margin:0 0 8px;font-size:16px;line-height:1.6;color:var(--a-texte);}
+.f-chapo a{color:var(--a-vert);text-decoration:underline;}
+.f-bloc{margin-top:24px;}
+.f-bloc h2{margin:0 0 10px;font-size:19px;line-height:1.3;font-weight:800;color:var(--a-vert);}
+.f-bloc h3{margin:16px 0 6px;font-size:15.5px;font-weight:700;color:var(--a-texte);}
+.f-bloc p,.f-bloc li{font-size:15px;line-height:1.6;color:var(--a-texte);}
+.f-bloc p{margin:0 0 10px;}
+.f-bloc ul{margin:0 0 10px;padding-left:20px;}
+.f-petit{font-size:13px;color:var(--a-gris);font-weight:500;}
+.f-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+.f-table th,.f-table td{border-bottom:1px solid var(--a-bordure);padding:9px 10px;text-align:left;vertical-align:top;line-height:1.5;}
+.f-table thead th{background:var(--a-fond);color:var(--a-vert);font-weight:700;}
+.f-table tbody th{width:90px;color:var(--a-vert);font-weight:800;}
+.f-variante{border-left:4px solid var(--a-orange);background:#fff8f2;border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 10px;}
+.f-variante p{margin:0 0 4px;}
+.f-variante-tete{font-size:15.5px;}
+.f-liens{list-style:none;padding:0 !important;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 18px;}
+.f-liens a{color:var(--a-vert);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.f-liens a:hover{color:var(--a-orange-texte);}
+.f-cta{margin-top:24px;background:var(--a-vert);color:#fff;border-radius:14px;padding:20px 22px;}
+.f-cta p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#e3efe8;}
+.f-cta .f-cta-titre{font-size:18px;font-weight:800;color:#fff;}
+.f-cta-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--a-orange);color:#1c1206;font-size:16px;font-weight:800;}
+.f-cta-btn:hover{background:#ff8f3d;}
+.f-pied{background:#14513a;color:#fff;padding:16px;text-align:center;}
+.f-pied p{margin:4px 0;font-size:12.5px;opacity:.9;}
+.f-pied a{color:#fff;text-decoration:underline;}
+@media (max-width:640px){
+  .f-main{padding:12px 12px 28px;}
+  .f-article{padding:18px 16px;border-radius:12px;}
+  .f-article h1{font-size:21px;}
+  .f-chapo{font-size:15px;}
+  .f-table tbody th{width:56px;}
+}
