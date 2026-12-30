@@ -208,7 +208,7 @@ pre{background:var(--panel);padding:10px;border-radius:8px;font-size:13px;max-he
 <div class="g">
 <label>Classe<select id="classe"><option value="">Choisis la classe</option><option value="3eme">3ème</option><option value="6eme">6ème</option><option value="5eme_4eme">5ème ou 4ème</option><option value="2nde">Seconde</option><option value="1ere">Première</option><option value="terminale">Terminale</option><option value="fp3">Formation pro, 3e année</option></select></label>
 <label>Scolarité<select id="en_cours"><option value="oui">Année en cours</option><option value="non">Hors scolarité</option></select></label>
-<label data-for="tle">BAC obtenu<select id="bac"><option value="non">Pas le BAC</option><option value="attente">En attente des résultats</option><optgroup label="Général"><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option></optgroup><optgroup label="Technique"><option>G1</option><option>G2</option><option>E</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F7</option><option>H</option></optgroup></select></label>
+<label data-for="tle">BAC obtenu<select id="bac"><option value="non">Pas le BAC</option><option value="attente">En attente des résultats</option><optgroup label="Général"><option>A1</option><option>A2</option><option>B</option><option>C</option><option>D</option></optgroup><optgroup label="Technique"><option>G1</option><option>G2</option><option>E</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F7</option></optgroup></select></label>
 <label data-for="bepc">BEPC<select id="bepc"><option value=""></option><option value="oui">Oui</option><option value="non">Non</option></select></label>
 <label>Date de naissance<input id="date_naissance" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" autocomplete="off"><span id="dateErr" class="why" hidden>Date invalide, écris-la ainsi : 05/03/2010</span></label>
 <label data-for="nonfp">Sexe<select id="sexe"><option value=""></option><option value="F">Fille</option><option value="M">Garçon</option></select></label>
@@ -381,7 +381,7 @@ function lire() {
   return e;
 }
 
-const GEN = ['A1', 'A2', 'B', 'C', 'D'], TECH = ['G1', 'G2', 'E', 'F1', 'F2', 'F3', 'F4', 'F7', 'H'];
+const GEN = ['A1', 'A2', 'B', 'C', 'D'], TECH = ['G1', 'G2', 'E', 'F1', 'F2', 'F3', 'F4', 'F7']; // 30 déc. (sa règle) : plus de BAC H
 const PROFILS = [
   ['1', '3ème', 'Année en cours, admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'oui' }],
   ['2', '3ème', 'Année en cours, pas admis au BEPC', { classe: '3eme', en_cours: 'oui', bepc: 'non' }],
@@ -400,7 +400,7 @@ const PROFILS = [
   ['15', 'Autres profils', 'Élève de 5ème ou de 4ème', { classe: '5eme_4eme', en_cours: 'oui' }],
   ['16', 'Autres profils', 'Formation pro, 3e année, BT obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'BT' }],
   ['17', 'Autres profils', 'Formation pro, 3e année, CAP obtenu', { classe: 'fp3', en_cours: 'oui', bt_cap: 'CAP' }],
-  ['18', 'BAC technique', 'Séries G1, G2, E, F, H (en cours ou hors scolarité)', { classe: 'terminale' }, { bacs: TECH }],
+  ['18', 'BAC technique', 'Séries G1, G2, E, F1 à F4, F7 (en cours ou hors scolarité)', { classe: 'terminale' }, { bacs: TECH }],
   ['6e', 'Autres profils', 'Élève de 6ème (hors grille)', { classe: '6eme', en_cours: 'oui' }],
 ];
 const PDE = k => PROFILS.find(p => p[0] === k);
@@ -705,10 +705,27 @@ function ajusterResultat(r) {
     for (const k of ['option', 'titre']) if (o[k] === 'BTS') o[k] = BTS_TITRE;
     Object.values(o).forEach(go); };
   go(r);
+  seriesTechniques(r);
   geFiltre13(r);
   for (const l of r.tableau || []) l.items = (l.items || []).map(notesLib); // noms des matières manquantes aussi dans l'impression et le PDF
   for (const l of r.tableau || []) { const s = sitesDe(l.option, l.items); if (s.length) l.sites = s; }
   return r;
+}
+// 30 déc. (sa règle) : filières techniques = tertiaires G1, G2, AB (le BAC de AB s'appelle BAC B, jamais « BAC AB »)
+// et industrielles T1 (BAC E, F1, F2, F3), T2 (BAC F4), T3 (BAC F7). Plus de seconde F2 à part ni de BAC H.
+// moteur.js et diagnostic-data.json restent tels quels : on corrige ici ce qui s'affiche.
+const TITRE_BAC_TECH = 'BAC technique (G1, G2, E, F1 à F4, F7)';
+const SERIE_LIB = { G1: 'G1 : BAC G1', G2: 'G2 : BAC G2', AB: 'AB : BAC B', T1: 'T1 : BAC E, F1, F2 ou F3', T2: 'T2 : BAC F4', T3: 'T3 : BAC F7' };
+function seriesTechniques(r) {
+  if (r.profil && /^BAC technique \(/.test(r.profil.profil || '')) r.profil = Object.assign({}, r.profil, { profil: TITRE_BAC_TECH });
+  if (!r.tableau) return;
+  for (const l of r.tableau) {
+    if (l.option === 'Séries techniques G1, G2, AB, F2') { l.option = 'Séries techniques tertiaires'; l.items = (l.items || []).filter(x => x !== 'F2'); }
+    else if (l.option === 'Séries techniques T1, T2, T3') l.option = 'Séries techniques industrielles';
+    else continue;
+    l.items = l.items.map(x => SERIE_LIB[x] || x);
+  }
+  r.tableau = r.tableau.filter(l => !(l.option === 'Séries techniques tertiaires' && !l.items.length));
 }
 // 26 déc. (sa décision, 08:01) : la liste « Grandes écoles publiques » suit la même règle des 13 que le bloc INP-HB.
 // Une filière sous 13 ou dont il manque une note n'apparaît pas ; une filière qu'aucun calcul ne couvre reste.
@@ -856,7 +873,7 @@ function calculer() {
   const ouvertes = r.options.filter(o => o.verdict !== 'ferme').sort((a, b) => RANG[a.verdict] - RANG[b.verdict]);
   const fermees = r.options.filter(o => o.verdict === 'ferme');
   const nb = k => r.options.filter(o => o.verdict === k).length;
-  const fig = (x, l) => x === null || x === undefined ? '' : `<div><b>${esc(x)}</b><small>${esc(l)}</small></div>`;
+  const fig = (x, l) => x === null || x === undefined ? '' : `<div><b>${esc(typeof x === 'number' ? String(x).replace('.', ',') : x)}</b><small>${esc(l)}</small></div>`; // 30 déc. : 12,5 et pas 12.5
   const pc = v('profil'), alerte = /^\d+$/.test(pc) && r.profil.n !== Number(pc)
     ? `<p class="alerte">Les réponses ne correspondent plus au profil ${esc(pc)} choisi : le moteur voit le profil ${r.profil.n ? esc(r.profil.n) : 'hors grille'}. Vérifie la classe, le BEPC ou le BAC.</p>` : '';
   const manque = (r.a_completer || []).length ? `<div class="alerte"><b>À remplir pour un diagnostic complet :</b><ul style="margin:4px 0 0;padding-left:20px">${r.a_completer.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="why" style="margin:4px 0 0">Tant que ces informations manquent, les voies concernées restent « À compléter ». Une matière que tu n'as pas passée au BAC reste vide : les filières qui la demandent restent alors fermées pour toi.</p></div>` : '';

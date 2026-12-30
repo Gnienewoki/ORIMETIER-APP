@@ -11,7 +11,7 @@ if(document.readyState === 'loading'){
 async function espTriggerShare(){
   const shareData = {
     title: 'ORIMETIER',
-    text: "ORIMETIER — Choisissez votre avenir. Test d'orientation RIASEC, annuaire des formations et accompagnement scolaire.",
+    text: "ORIMETIER — Choisissez votre avenir. Test de personnalité RIASEC, annuaire des formations et accompagnement scolaire.",
     url: window.location.origin + window.location.pathname,
   };
   if(navigator.share){
