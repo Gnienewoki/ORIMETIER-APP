@@ -24,6 +24,8 @@ const SOURCES = {
   inphb2026: ["Concours directs d'entrée à l'INP-HB, baccalauréat 2026 : les préinscriptions prennent fin le 22 juillet, 14 juillet 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202607140459.html'],
   esatic2026: ["Concours d'entrée à l'ESATIC : 2 083 candidats pour 300 places, 4 août 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202608040527.html'],
   istc2025: ["Ouverture des inscriptions au concours d'entrée 2025 de l'ISTC Polytechnique, 6 août 2025 (AIP)", 'https://www.aip.ci/cote-divoire-aip-ouverture-des-inscriptions-au-concours-dentree-2025-de-listc-polytechnique/'],
+  ersys2025: ["Orientation dans l'enseignement technique et la formation professionnelle après la 3e : la collecte des vœux a démarré, 1er mai 2025 (Fraternité Matin)", 'https://www.fratmat.info/article/2633550/societe/orientation-dans-lenseignement-technique-et-la-formation-professionnelle-apres-la-3e-la-collecte-des-vux-a-demarre'],
+  oat2026: ["Orientations à l'enseignement technique et professionnel : les résultats de la session 2026 disponibles, 7 septembre 2026 (Le Mandat Express)", 'https://www.lemandatexpress.net/2026/09/07/orientations-a-lenseignement-technique-et-professionnel-les-resultats-de-la-session-2026-disponibles-voici-comment-consulter/'],
 };
 
 const GUIDES = [
@@ -254,6 +256,80 @@ const GUIDES = [
         <p>Chaque école a ses propres exigences de série, de notes et d'âge. Le simulateur ORIMETIER vérifie ton profil et te dit à quelles écoles et à quelles filières tu peux postuler.</p>`],
     ],
     sources: ['inphb2026', 'esatic2026', 'istc2025'],
+  },
+  {
+    slug: 'inscription-ersys-bt-bts',
+    titre: "Inscription sur ERSYS pour un BT ou un BTS : mode d'emploi",
+    title: "ERSYS : s'inscrire pour un BT ou un BTS, mode d'emploi (Côte d'Ivoire)",
+    description: "ERSYS est la plateforme du ministère de l'Enseignement technique pour l'orientation après la 3e, les concours et les inscriptions. À quoi elle sert, les étapes, le calendrier.",
+    chapo: "Pour entrer dans l'enseignement technique ou la formation professionnelle, tout passe par ERSYS, la plateforme en ligne du ministère. Voici à quoi elle sert, comment se passe la demande et quand.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['ERSYS, c\'est quoi ?', `
+        <p>ERSYS est la plateforme du ministère de l'Enseignement technique, de la Formation professionnelle et de l'Apprentissage (METFPA). Elle a été présentée en 2022 et a remplacé les anciennes « fiches jaunes » de demande d'orientation. L'adresse donnée par le ministère est <strong>www.ersys-ci.net</strong>.</p>
+        <p>Elle sert à plusieurs démarches :</p>
+        <ul>
+          <li>la <strong>demande d'orientation après la 3e</strong> vers l'enseignement technique et la formation professionnelle ;</li>
+          <li>les <strong>inscriptions aux concours</strong> d'entrée, par exemple en ${C('concours-lycees-professionnels-centres-des-metiers-voie-bt', 'BT')} ou en ${C('concours-lycees-professionnels-centres-des-metiers-voie-cap', 'CAP')} ;</li>
+          <li>les <strong>inscriptions et réinscriptions</strong> dans les établissements, et les inscriptions aux examens.</li>
+        </ul>`],
+      ['Qui fait la demande ?', `
+        <p>C'est <strong>l'élève lui-même</strong> qui fait sa demande sur la plateforme, comme l'a rappelé le ministère en 2023. Son identité est vérifiée par un <strong>code envoyé par SMS</strong>.</p>`],
+      ['Les étapes de la demande d\'orientation après la 3e', `
+        <ul>
+          <li><strong>Se connecter</strong> à ERSYS pendant la période annoncée par le ministère.</li>
+          <li><strong>Confirmer son identité</strong> avec le code reçu par SMS.</li>
+          <li><strong>Choisir ses filières</strong> par ordre de préférence. Lors de la présentation de la plateforme en 2022, il fallait en indiquer entre 5 et 9, et le ministère a précisé que ces choix comptent dans la délibération.</li>
+          <li><strong>Valider</strong> sa demande avant la date limite.</li>
+        </ul>
+        <p>Pour un BT ou un BTS, l'annuaire ORIMETIER indique ensuite un <strong>dépôt du dossier à la direction régionale la plus proche</strong>.</p>`],
+      ['Le calendrier', `
+        <p>En 2025, la collecte des vœux après la 3e a duré du <strong>10 avril au 11 juillet</strong>. En 2026, les résultats d'orientation ont été publiés début septembre, à consulter en ligne avec le numéro matricule de l'élève. Les dates de 2027 seront annoncées par communiqué du ministère.</p>`],
+      ['Bien choisir ses filières', `
+        <ul>
+          <li>Pars de ce que tu aimes faire : chaque filière a sa page dans la <a href="/liste-filieres.html">liste des filières techniques</a>, avec ses débouchés.</li>
+          <li>Regarde où elle est enseignée : <a href="/liste-villes.html">les formations ville par ville</a> t'aident à choisir des établissements proches de chez toi.</li>
+          <li>Ne laisse personne faire la demande à ta place contre de l'argent, et ne passe que par la plateforme officielle.</li>
+        </ul>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Toutes les filières ne sont pas ouvertes à tous : diplôme, âge et notes comptent. Le simulateur ORIMETIER te dit quelles filières de BT ou de BTS te sont ouvertes, avant que tu fasses tes choix sur ERSYS.</p>`],
+    ],
+    sources: ['ersys2025', 'ersys', 'ersys2023', 'oat2026', 'metfpa'],
+  },
+  {
+    slug: 'se-former-abengourou-indenie-djuablin',
+    titre: "Se former à Abengourou et dans l'Indénié-Djuablin",
+    title: "Se former à Abengourou et dans l'Indénié-Djuablin : établissements et filières",
+    description: "Lycée professionnel d'Abengourou, CRAMA, apprentissage, et les villes proches : les formations publiques à Abengourou et dans la région de l'Indénié-Djuablin.",
+    chapo: "Tu vis à Abengourou, à Agnibilékrou, à Bettié, à Niablé ou à Zaranou ? Voici les formations publiques que l'annuaire ORIMETIER référence dans la région de l'Indénié-Djuablin, et où aller si ta filière n'y est pas.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['Le lycée professionnel d\'Abengourou', `
+        <p>Le <strong>LP Abengourou</strong> prépare à des métiers du bâtiment, de l'électricité et du bois :</p>
+        <ul>
+          <li><strong>BT :</strong> ${F('construction-metallique','Construction métallique')}, ${F('electricite-batiment','Électricité bâtiment')}.</li>
+          <li><strong>CAP :</strong> ${F('construction-metallique','Construction métallique')}, ${F('electricite-d-equipement','Électricité d\'équipement')}, ${F('maconnerie','Maçonnerie')}, ${F('menuiserie-ebenisterie','Menuiserie ébénisterie')}.</li>
+        </ul>
+        <p>L'entrée se fait par orientation après la 3e ou par concours, sur la plateforme ERSYS : voir le guide <a href="/guides/inscription-ersys-bt-bts.html">Inscription sur ERSYS</a>. Le détail est sur la page <a href="/ville/abengourou.html">Se former à Abengourou</a>.</p>`],
+      ['Les arts et métiers d\'art : le CRAMA', `
+        <p>Le <strong>Conservatoire régional des arts et métiers (CRAMA) d'Abengourou</strong> recrute par concours, comme le CTAA de Bingerville, pour les arts appliqués et les métiers d'art. Il est ouvert aussi aux élèves qui n'ont pas le BEPC. Voir la fiche ${C('centre-technique-des-arts-appliques-ctaa-conservatoire-regional-des', 'CTAA et CRAMA')}.</p>`],
+      ['L\'apprentissage', `
+        <p>L'apprentissage permet d'apprendre un métier auprès d'un professionnel de ta ville, avec ou sans diplôme. Les liens utiles sont dans la rubrique <a href="/liens-formation.html">Formation et auto-emploi</a>.</p>`],
+      ['Si ta filière n\'est pas dans la région', `
+        <p>Beaucoup de filières, comme la comptabilité, le secrétariat, la mécanique automobile ou les BTS, ne sont pas proposées à Abengourou. Les villes les plus proches qui ont une page sur ORIMETIER :</p>
+        <ul>
+          <li><a href="/ville/bondoukou.html">Bondoukou</a>, qui a aussi une université publique</li>
+          <li><a href="/ville/daoukro.html">Daoukro</a></li>
+          <li><a href="/ville/bongouanou.html">Bongouanou</a></li>
+          <li><a href="/ville/adzope.html">Adzopé</a></li>
+        </ul>
+        <p>Toutes les villes sont dans <a href="/liste-villes.html">les formations ville par ville</a>.</p>`],
+      ['Après le BAC', `
+        <p>L'annuaire ORIMETIER ne référence pas d'université publique dans l'Indénié-Djuablin ; la plus proche est à Bondoukou. Après le BAC, les bacheliers de l'Indénié-Djuablin passent par l'orientation nationale ou par les concours des grandes écoles : voir le guide <a href="/guides/orientation-post-bac.html">Orientation post-BAC</a> et la liste des <a href="/liste-superieur.html">universités et grandes écoles</a>.</p>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Le simulateur ORIMETIER vérifie ton profil et te montre les filières et les concours qui te sont ouverts, à Abengourou et dans tout le pays.</p>`],
+    ],
+    sources: ['ersys2025'],
   },
 ];
 
