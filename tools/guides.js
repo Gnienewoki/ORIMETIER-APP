@@ -5,6 +5,7 @@
 
 const F = (slug, txt) => `<a href="/fiche-filiere/${slug}.html">${txt}</a>`;
 const C = (slug, txt) => `<a href="/fiche-concours/${slug}.html">${txt}</a>`;
+const G = (slug, txt) => `<a href="/fiche-grande-ecole/${slug}.html">${txt}</a>`;
 
 const SOURCES = {
   deco2027: ['Examens scolaires session 2027 : inscriptions du 12 octobre au 18 décembre 2026, communiqué de la DECO du 26 octobre 2026 (AllAfrica)', 'https://fr.allafrica.com/stories/202610270193.html'],
@@ -17,6 +18,12 @@ const SOURCES = {
   excellence2026: ["BEPC 2026, orientation en seconde A et C : les conditions d'accès aux établissements d'excellence, 6 juillet 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202607060749.html'],
   fp2026: ["Plus de 400 concours ouverts en 2026, inscriptions du 16 mars au 30 avril, ministère de la Fonction publique, 11 mars 2026 (KOACI)", 'https://www.koaci.com/article/2026/03/11/cote-divoire/societe/cote-divoire-plus-de-400-concours-ouverts-en-2026-anne-ouloto-les-concours-administratifs-ne-sachetent-pas-ils-se-meritent_195021.html'],
   gend2026: ["Concours direct d'entrée dans les écoles de gendarmerie, inscriptions du 30 mars au 19 avril 2026, 28 mars 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202603290088.html'],
+  presup2026: ["Préinscriptions universitaires 2026 : le ministre met en garde les nouveaux bacheliers, aucun délai ne sera prolongé, 31 juillet 2026 (KOACI)", 'https://www.koaci.com/article/2026/07/31/cote-divoire/societe/cote-divoire-preinscriptions-universitaires-2026-adama-diawara-met-en-garde-les-nouveaux-bacheliers-aucun-delai-ne-sera-prolonge-respectez-les-dates_199111.html'],
+  affect2026: ["Enseignement supérieur : 88 848 nouveaux bacheliers affectés, 26 août 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202608270220.html'],
+  rentree2026: ["Rentrée universitaire 2026-2027 : le 14 septembre, les campus reprennent vie, 21 août 2026 (AllAfrica)", 'https://fr.allafrica.com/stories/202608210619.html'],
+  inphb2026: ["Concours directs d'entrée à l'INP-HB, baccalauréat 2026 : les préinscriptions prennent fin le 22 juillet, 14 juillet 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202607140459.html'],
+  esatic2026: ["Concours d'entrée à l'ESATIC : 2 083 candidats pour 300 places, 4 août 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202608040527.html'],
+  istc2025: ["Ouverture des inscriptions au concours d'entrée 2025 de l'ISTC Polytechnique, 6 août 2025 (AIP)", 'https://www.aip.ci/cote-divoire-aip-ouverture-des-inscriptions-au-concours-dentree-2025-de-listc-polytechnique/'],
 };
 
 const GUIDES = [
@@ -175,6 +182,78 @@ const GUIDES = [
         <p>Selon ton âge, ta nationalité et ton parcours, tous ces concours ne te sont pas ouverts. Le simulateur ORIMETIER vérifie ton profil et te dit lesquels tu peux présenter.</p>`],
     ],
     sources: ['fp2026', 'gend2026'],
+  },
+  {
+    slug: 'orientation-post-bac',
+    titre: 'Orientation post-BAC 2027 : étapes, plateforme, calendrier',
+    title: "Orientation post-BAC 2027 en Côte d'Ivoire : étapes, plateforme, calendrier",
+    description: "Après le BAC : la préinscription en ligne, les vœux, l'affectation, la post-orientation, les grandes écoles et les BTS. Les étapes et le calendrier de 2026 pour te repérer.",
+    chapo: "Tu as ton BAC, ou tu l'attends. L'entrée dans le supérieur se joue en quelques semaines, entre juillet et septembre. Voici les étapes, avec le calendrier de 2026 pour te repérer avant les dates de 2027.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['Les trois grandes voies après le BAC', `
+        <ul>
+          <li><strong>L'université et les établissements privés</strong>, par l'orientation des nouveaux bacheliers du ministère de l'Enseignement supérieur. Voir les <a href="/liste-superieur.html">universités et grandes écoles</a>.</li>
+          <li><strong>Les grandes écoles publiques</strong>, comme l'INP-HB, l'ESATIC ou l'ISTC, qui recrutent par concours, chacune avec son calendrier. Voir le guide <a href="/guides/inp-hb-esatic-istc.html">INP-HB, ESATIC, ISTC</a>.</li>
+          <li><strong>Le BTS</strong> dans les établissements de l'enseignement technique, et les <a href="/liste-concours.html">concours de niveau BAC</a> : santé, enseignement, administration, armée, et d'autres.</li>
+        </ul>`],
+      ['Étape 1 : la préinscription en ligne', `
+        <p>Le nouveau bachelier fait <strong>lui-même</strong> sa préinscription sur la plateforme d'orientation du ministère. En 2026, elle était ouverte du <strong>17 juillet au 16 août</strong>, et le ministre avait prévenu qu'aucun délai ne serait prolongé.</p>
+        <ul>
+          <li><strong>Payer les frais</strong> par TrésorPay : tu reçois une référence de paiement par SMS.</li>
+          <li><strong>Te connecter</strong> avec ton matricule, cette référence, ton numéro de téléphone et ton numéro de jury, qui figure sur ta collante du BAC.</li>
+          <li><strong>Compléter tes informations</strong>, dont la commune où tu souhaites étudier.</li>
+        </ul>`],
+      ['Étape 2 : les vœux', `
+        <p>Pour les universités publiques, en 2026, il fallait choisir une filière et faire <strong>trois vœux obligatoires</strong>, plus un quatrième facultatif. Les établissements privés suivaient une procédure proche. Tu classes ensuite tes vœux par ordre de préférence, tu valides, puis tu <strong>imprimes ta fiche de préinscription</strong> : c'est ta preuve officielle.</p>
+        <p>Le ministère affecte ensuite chaque bachelier selon sa série, ses notes du BAC et les places disponibles.</p>`],
+      ['Étape 3 : l\'affectation et la post-orientation', `
+        <p>En 2026, 88 848 nouveaux bacheliers ont été orientés dans le supérieur, dont environ 30 % dans le public et 70 % dans le privé. Une <strong>post-orientation</strong> a eu lieu du 28 août au 2 septembre : le bachelier qui voulait changer d'orientation pouvait le demander en ligne, <strong>gratuitement</strong>, uniquement sur la plateforme officielle. Les résultats définitifs étaient annoncés pour le 4 septembre, et la rentrée universitaire était fixée au 14 septembre 2026.</p>`],
+      ['Ce qu\'il faut retenir pour 2027', `
+        <ul>
+          <li>Les préinscriptions commencent peu après les résultats du BAC : prépare tes documents avant.</li>
+          <li>Les concours des grandes écoles ont leurs propres dates, souvent en même temps que la préinscription : ne choisis pas l'un en oubliant l'autre.</li>
+          <li>Ne passe que par la plateforme officielle et les communiqués du ministère.</li>
+        </ul>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Selon ta série, tes notes du BAC et ton âge, toutes les filières ne te sont pas ouvertes. Le simulateur ORIMETIER croise ton profil avec les universités, les grandes écoles, les BTS et les concours, et te dit où tu peux postuler.</p>`],
+    ],
+    sources: ['presup2026', 'affect2026', 'rentree2026'],
+  },
+  {
+    slug: 'inp-hb-esatic-istc',
+    titre: "INP-HB, ESATIC, ISTC : présentation, filières et démarche",
+    title: "INP-HB, ESATIC, ISTC : filières, séries acceptées et démarche (Côte d'Ivoire)",
+    description: "Trois grandes écoles publiques très demandées après le BAC : ce qu'elles enseignent, quelles séries elles visent, comment se passe le concours et quand.",
+    chapo: "L'INP-HB, l'ESATIC et l'ISTC font partie des grandes écoles publiques les plus demandées après le BAC. Toutes les trois recrutent par concours. Voici ce qu'elles enseignent, à qui elles s'adressent et comment se passe l'entrée.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['L\'INP-HB de Yamoussoukro', `
+        <p>L'Institut national polytechnique Félix Houphouët-Boigny regroupe plusieurs écoles. Après le BAC, on y entre par deux cycles :</p>
+        <ul>
+          <li><strong>Le cycle court</strong>, qui prépare un DTS (diplôme de technicien supérieur, grade de licence) : ${G('escae','ESCAE')} (commerce et gestion), ${G('esi','ESI')} (industrie, informatique), ${G('estp','ESTP')} (travaux publics), ${G('esmg','ESMG')} (mines et géologie), ${G('escpe','ESCPE')} (chimie, pétrole, énergie), ${G('esa','ESA')} (agronomie) et ${G('esas','ESAS')} (aéronautique).</li>
+          <li><strong>Le cycle long</strong>, par l'${G('epge-inphb','EPGE')}, l'école préparatoire aux grandes écoles (ex-CPGE), qui mène ensuite au cycle des ingénieurs.</li>
+        </ul>
+        <p><strong>Séries :</strong> la plupart des filières visent les BAC scientifiques et techniques. L'ESCAE est l'une des rares à accepter aussi les séries A et B. Le concours est ouvert aux titulaires du BAC ou du BT, avec des limites d'âge.</p>
+        <p><strong>Démarche :</strong> en 2026, la préinscription en ligne sur le site de l'INP-HB allait du 2 au 22 juillet, puis le dossier se déposait à Yamoussoukro jusqu'au 25 juillet. La sélection se fait en deux temps : une étude des dossiers, puis des épreuves écrites pour les candidats retenus.</p>`],
+      ['L\'ESATIC, à Abidjan', `
+        <p>L'École supérieure africaine des TIC forme aux métiers du numérique : ${G('esatic','développement d\'applications et systèmes d\'information, réseaux et télécommunications, technologies du web et images numériques')}. Elle recrute en Licence 1, en Master 1 et en classe préparatoire.</p>
+        <p><strong>Séries :</strong> elle vise surtout les BAC scientifiques (C, D, E).</p>
+        <p><strong>Démarche :</strong> l'entrée se fait par concours. En 2026, les épreuves écrites ont commencé le 4 août à Abidjan, avec 2 083 candidats pour 300 places.</p>`],
+      ['L\'ISTC Polytechnique', `
+        <p>L'Institut des sciences et techniques de la communication forme aux métiers des médias : ${G('istc-polytechnique','journalisme, production audiovisuelle, arts et images numériques, publicité et marketing, télécommunications')}, en licence professionnelle puis en master.</p>
+        <p><strong>Séries :</strong> la plupart des écoles de l'ISTC acceptent les séries A, B, C et D.</p>
+        <p><strong>Démarche :</strong> préinscription en ligne sur le site de l'ISTC, puis dossier, visite médicale et épreuves écrites et orales. En 2025, les préinscriptions ont couru d'août au 7 octobre, avec les épreuves fin septembre.</p>`],
+      ['Bien préparer sa candidature', `
+        <ul>
+          <li>Les trois écoles ont des calendriers différents, souvent en même temps que la <a href="/guides/orientation-post-bac.html">préinscription universitaire</a> : suis leurs communiqués dès les résultats du BAC.</li>
+          <li>Garde tes bulletins de seconde, première et terminale : l'INP-HB, par exemple, les demande dans le dossier.</li>
+          <li>Les places sont limitées et les candidats nombreux : prévois toujours une autre voie en parallèle.</li>
+        </ul>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Chaque école a ses propres exigences de série, de notes et d'âge. Le simulateur ORIMETIER vérifie ton profil et te dit à quelles écoles et à quelles filières tu peux postuler.</p>`],
+    ],
+    sources: ['inphb2026', 'esatic2026', 'istc2025'],
   },
 ];
 
