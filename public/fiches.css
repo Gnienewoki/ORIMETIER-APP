@@ -43,3 +43,7 @@
   .f-chapo{font-size:15px;}
   .f-table tbody th{width:56px;}
 }
+/* Tableaux du supérieur (4 colonnes) : défilement horizontal sur téléphone */
+.f-defile{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.f-table-sup{min-width:620px;}
+.f-table-sup tbody th{width:auto;min-width:160px;}
