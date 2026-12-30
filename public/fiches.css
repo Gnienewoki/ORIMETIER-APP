@@ -57,3 +57,4 @@
 .f-liste-guides li { padding: 14px 0; border-bottom: 1px solid #e6ece8; }
 .f-liste-guides li a { font-weight: 700; font-size: 1.05em; }
 .f-liste-guides li p { margin: 6px 0 0; color: #4a5a52; }
+.f-guide .f-bloc a { color: #157a40; text-decoration: underline; text-underline-offset: 2px; }
