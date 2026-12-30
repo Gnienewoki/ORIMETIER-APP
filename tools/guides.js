@@ -193,7 +193,7 @@ const GUIDES = [
     sections: [
       ['Les trois grandes voies après le BAC', `
         <ul>
-          <li><strong>L'université et les établissements privés agréés</strong>, par l'orientation des nouveaux bacheliers du ministère de l'Enseignement supérieur. Voir les <a href="/liste-superieur.html">universités et grandes écoles</a>.</li>
+          <li><strong>L'université et les établissements privés</strong>, par l'orientation des nouveaux bacheliers du ministère de l'Enseignement supérieur. Voir les <a href="/liste-superieur.html">universités et grandes écoles</a>.</li>
           <li><strong>Les grandes écoles publiques</strong>, comme l'INP-HB, l'ESATIC ou l'ISTC, qui recrutent par concours, chacune avec son calendrier. Voir le guide <a href="/guides/inp-hb-esatic-istc.html">INP-HB, ESATIC, ISTC</a>.</li>
           <li><strong>Le BTS</strong> dans les établissements de l'enseignement technique, et les <a href="/liste-concours.html">concours de niveau BAC</a> : santé, enseignement, administration, armée, et d'autres.</li>
         </ul>`],
