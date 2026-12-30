@@ -13,6 +13,10 @@ const SOURCES = {
   ersys2023: ["Fin des fiches jaunes pour la demande d'orientation, place à la plateforme ERSYS, 15 juin 2023 (KOACI)", 'https://www.koaci.com/article/2023/06/15/cote-divoire/politique/cote-divoire-enseignement-technique-formation-professionnelle-et-apprentissage-fin-de-lusage-des-fiches-jaunes-pour-la-demande-dorientation-place-a-la-plateforme-ersys_170106.html'],
   metfpa: ["Enseignement technique et formation professionnelle : l'accès se fait par voie de concours et d'orientation, METFPA, 20 octobre 2023 (Abidjan.net)", 'https://news.abidjan.net/articles/725030/enseignement-technique-et-formation-professionnelle-lacces-a-la-formation-se-fait-par-voie-de-concours-et-dorientation'],
   mo: ["Après les résultats du BEPC, comment se calcule la moyenne d'orientation en seconde, 10 juillet 2019 (KOACI)", 'https://www.koaci.com/article/2019/07/10/cote-divoire/societe/cote-divoire-apres-la-proclamation-des-resultats-du-bepc-voici-comment-calculer-la-moyenne-dorientation-en-seconde_132803.html'],
+  dob2026: ["Orientation en 6e et en seconde : les recours qui s'offrent aux parents, avec le directeur de l'Orientation et des Bourses, 15 juillet 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202607160565.html'],
+  excellence2026: ["BEPC 2026, orientation en seconde A et C : les conditions d'accès aux établissements d'excellence, 6 juillet 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202607060749.html'],
+  fp2026: ["Plus de 400 concours ouverts en 2026, inscriptions du 16 mars au 30 avril, ministère de la Fonction publique, 11 mars 2026 (KOACI)", 'https://www.koaci.com/article/2026/03/11/cote-divoire/societe/cote-divoire-plus-de-400-concours-ouverts-en-2026-anne-ouloto-les-concours-administratifs-ne-sachetent-pas-ils-se-meritent_195021.html'],
+  gend2026: ["Concours direct d'entrée dans les écoles de gendarmerie, inscriptions du 30 mars au 19 avril 2026, 28 mars 2026 (Fraternité Matin, AllAfrica)", 'https://fr.allafrica.com/stories/202603290088.html'],
 };
 
 const GUIDES = [
@@ -110,6 +114,67 @@ const GUIDES = [
         <p>Méfie-toi de quiconque te promet une place contre de l'argent. Les concours publics s'annoncent par des communiqués officiels : vérifie toujours la date et la source avant de payer quoi que ce soit.</p>`],
     ],
     sources: ['deco2027', 'bacLibre', 'ersys', 'metfpa'],
+  },
+  {
+    slug: 'calcul-moyenne-orientation-seconde',
+    titre: "La moyenne d'orientation en seconde : ce qui compte",
+    title: "Moyenne d'orientation en seconde : ce qui compte (BEPC, Côte d'Ivoire)",
+    description: "La moyenne d'orientation décide de l'entrée en seconde au public. Les matières qui comptent, le rôle du BEPC et de l'année, et la suite : l'affectation.",
+    chapo: "Après le BEPC, c'est la moyenne d'orientation qui décide si tu peux entrer en seconde au public. Voici ce qui la compose, pourquoi chaque note compte, et ce qui se passe ensuite.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['Ce qui entre dans la moyenne d\'orientation', `
+        <p>Elle ne prend pas toutes tes matières. Elle s'appuie sur quatre matières : le <strong>français</strong>, les <strong>mathématiques</strong>, la <strong>physique-chimie</strong> et l'<strong>anglais</strong>, et le français et les maths y pèsent le plus.</p>
+        <p>Pour chacune, elle réunit deux choses : <strong>ta moyenne de l'année de 3ème</strong> et <strong>ta note au BEPC</strong>. Un bon BEPC peut donc rattraper une année moyenne, et une bonne année peut amortir un BEPC raté.</p>`],
+      ['Pourquoi ton année de 3ème compte autant', `
+        <p>Comme ta moyenne de l'année entre dans le calcul, chaque trimestre compte, pas seulement le jour de l'examen. Les élèves qui travaillent le français et les maths toute l'année partent avec un avantage net.</p>`],
+      ['La moyenne demandée pour la seconde', `
+        <p>Elle est fixée chaque année par le ministère et annoncée après le BEPC par la Direction de l'Orientation et des Bourses (DOB). En <strong>2026</strong>, la DOB a indiqué qu'il fallait <strong>au moins 10 sur 20</strong> de moyenne d'orientation et <strong>20 ans au plus</strong>. Les chiffres de 2027 seront annoncés après le BEPC 2027.</p>`],
+      ['Les lycées d\'excellence', `
+        <p>Les lycées d'excellence demandent plus, avec des conditions d'âge et de résultats qui sont <strong>cumulatives</strong> : si une seule manque, le lycée n'apparaît pas dans la liste proposée à l'élève. L'annuaire ORIMETIER en présente cinq, dans la rubrique <a href="/general.html">Enseignement général</a> : le Lycée d'Excellence Alassane Ouattara de Grand-Bassam, le Lycée Scientifique de Yamoussoukro, le Lycée Classique d'Abidjan, le Lycée Mamie Adjoua de Yamoussoukro et le Lycée Sainte Marie d'Abidjan.</p>`],
+      ['Après les résultats : l\'affectation', `
+        <p>Une fois orienté, l'élève ou son parent choisit ses établissements pendant la période d'affectation, en suivant la procédure annoncée par la DOB. En 2026, les candidats avaient 14 jours pour exprimer leurs vœux, et une seule réaffectation était possible pendant cette période. Les cas particuliers sont examinés ensuite, pendant la post-orientation, dans la limite des places.</p>
+        <p>Si la seconde au public ne s'ouvre pas, d'autres voies existent : lis le guide <a href="/guides/que-faire-apres-le-bepc.html">Que faire après le BEPC ?</a></p>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Le simulateur ORIMETIER calcule ta moyenne d'orientation à partir de tes notes, te dit si la seconde t'est ouverte, en série A ou C, et te montre les autres voies qui te restent.</p>`],
+    ],
+    sources: ['dob2026', 'excellence2026'],
+  },
+  {
+    slug: 'concours-accessibles-avec-le-bepc',
+    titre: 'Les concours accessibles avec le BEPC en 2027',
+    title: "Concours avec le BEPC en 2027 : lesquels viser (Côte d'Ivoire)",
+    description: "Fonction publique, police, gendarmerie, armée, santé, social, justice, agriculture, arts : les concours qui recrutent avec le BEPC, et ce qu'il faut savoir avant.",
+    chapo: "Avec le BEPC, tu peux déjà te présenter à plusieurs concours de l'État et des écoles publiques. Voici lesquels, ce qu'ils préparent, et ce qu'il faut savoir avant de t'inscrire.",
+    maj: '30 décembre 2026',
+    sections: [
+      ['Avant de choisir', `
+        <ul>
+          <li><strong>L'âge compte :</strong> la plupart de ces concours fixent un âge minimum et un âge maximum. Avant l'âge demandé, d'autres voies sont souvent plus adaptées, comme le BT.</li>
+          <li><strong>La nationalité aussi :</strong> beaucoup de concours de l'État sont réservés aux Ivoiriens.</li>
+          <li><strong>Les dates :</strong> chaque concours ouvre ses inscriptions par un communiqué. Les dates de 2027 ne sont pas encore toutes connues. En 2026, les concours de la fonction publique s'inscrivaient du 16 mars au 30 avril, et ceux de la gendarmerie du 30 mars au 19 avril, en ligne.</li>
+        </ul>`],
+      ['Les concours qui recrutent avec le BEPC', `
+        <ul>
+          <li>${C('concours-fonction-publique', 'Fonction publique')} : agent administratif, agent de bureau, commis du trésor, agent des douanes et des impôts, entre autres.</li>
+          <li>${C('institut-national-de-formation-des-agents-de-sante-infas-auxiliaires', 'INFAS, auxiliaires de santé')} : soins infirmiers, soins obstétricaux, pharmacie, laboratoire, imagerie.</li>
+          <li>${C('institut-national-de-formation-sociale-infs-assistant-social-adjoint', 'INFS')} : assistant social adjoint, éducateur préscolaire adjoint.</li>
+          <li>${C('instituteur-adjoint-ia', 'Instituteur adjoint')} : enseigner à l'école primaire.</li>
+          <li>${C('ecole-nationale-de-police-enp-sous-officier', 'Police nationale (ENP)')} : sous-officier de police.</li>
+          <li>${C('ecole-nationale-de-gendarmerie-egn-sous-officier', 'Gendarmerie (EGN)')} : sous-officier de gendarmerie.</li>
+          <li>${C('ecole-nationale-des-sous-officiers-d-active-ensoa-caporal-chef', 'Armée (ENSOA)')} : sous-officier d'active.</li>
+          <li>${C('institut-national-de-formation-judiciaire-infj-agent-d-encadrement', 'INFJ')} : agent d'encadrement des établissements pénitentiaires.</li>
+          <li>${C('infpa-voie-concours-niveau-bepc-agriculture-elevage-foresterie', 'INFPA')} : agriculture, élevage, forêt, environnement.</li>
+          <li>${C('concours-lycees-professionnels-filiere-medico-sociale', 'Lycées professionnels')} : BT Sciences médico-sociales.</li>
+          <li>${C('lycee-d-enseignement-artistique-lea-abidjan', "Lycée d'enseignement artistique (LEA) d'Abidjan")} : arts plastiques, musique, arts dramatiques.</li>
+        </ul>
+        <p>Tous les concours, y compris ceux du niveau BAC, sont dans la <a href="/liste-concours.html">liste des concours</a>.</p>`],
+      ['Méfie-toi des promesses payantes', `
+        <p>La ministre de la Fonction publique l'a rappelé en mars 2026 : les concours administratifs ne s'achètent pas. Ne paie personne qui te promet une place. Les seuls frais sont ceux annoncés dans le communiqué officiel du concours.</p>`],
+      ['Calcule ton cas sur le simulateur', `
+        <p>Selon ton âge, ta nationalité et ton parcours, tous ces concours ne te sont pas ouverts. Le simulateur ORIMETIER vérifie ton profil et te dit lesquels tu peux présenter.</p>`],
+    ],
+    sources: ['fp2026', 'gend2026'],
   },
 ];
 
