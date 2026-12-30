@@ -1,0 +1,1302 @@
+{
+ "_source": "Copie des tables Supabase universites, universite_filieres, debouches_filieres, grandes_ecoles, grande_ecole_filieres, reconstituée depuis les scripts du dépôt (supabase-migration-2026-08-18-superieur-tables-3-import.sql + supabase-migration-2026-12-22-esas-epge-2-migration.sql), sans requête sur la base. Peut être remplacée par un export de ces tables.",
+ "universites": [
+  {
+   "code": "UFHB",
+   "nom": "Université Félix Houphouët-Boigny (Abidjan-Cocody)",
+   "ordre": 0
+  },
+  {
+   "code": "UAO",
+   "nom": "Université Alassane Ouattara (Bouaké)",
+   "ordre": 1
+  },
+  {
+   "code": "UNA",
+   "nom": "Université Nangui Abrogoua (Abobo-Adjamé)",
+   "ordre": 2
+  },
+  {
+   "code": "UJLOG",
+   "nom": "Université Jean Lorougnon Guédé (Daloa)",
+   "ordre": 3
+  },
+  {
+   "code": "UPGC",
+   "nom": "Université Péléforo Gon Coulibaly (Korhogo)",
+   "ordre": 4
+  },
+  {
+   "code": "USP",
+   "nom": "Université de San Pédro",
+   "ordre": 5
+  },
+  {
+   "code": "UBOND",
+   "nom": "Université de Bondoukou",
+   "ordre": 6
+  },
+  {
+   "code": "UMAN",
+   "nom": "Université de Man",
+   "ordre": 7
+  },
+  {
+   "code": "UVCI",
+   "nom": "Université Virtuelle de Côte d'Ivoire",
+   "ordre": 8
+  }
+ ],
+ "universite_filieres": [
+  {
+   "universite_code": "UFHB",
+   "nom": "Allemand",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "All 12, Franç 10, Anglais 09",
+   "numero_source": 1,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Portugais",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Esp 12, Franç 10, Anglais 09",
+   "numero_source": 2,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Anglais",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Anglais 12, Franç 10, LV2 09",
+   "numero_source": 3,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Espagnol",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Esp 12, Franç 10, Anglais 09",
+   "numero_source": 4,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Lettres modernes",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 12, Philo 09, LV2 09",
+   "numero_source": 5,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Sciences du Langage",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 12, Philo 10, Maths 09 (D)",
+   "numero_source": 6,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Géographie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Franç 10, Philo 10, Maths 09 (D)",
+   "numero_source": 7,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Histoire",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Philo 10, Franç 10",
+   "numero_source": 8,
+   "ordre": 7
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Philosophie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 12, Franç 10, Hist. Géo 10",
+   "numero_source": 9,
+   "ordre": 8
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Psychologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 10, Philo 10, SVT 10 (D)",
+   "numero_source": 10,
+   "ordre": 9
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Sociologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 10, Hist. Géo 10",
+   "numero_source": 11,
+   "ordre": 10
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Anthropologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 10, Hist. Géo 10",
+   "numero_source": 12,
+   "ordre": 11
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Arts Plastiques",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Arts plastiques 12, Franç 10, Angl 10",
+   "numero_source": 13,
+   "ordre": 12
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Arts du Spectacle",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 12, Anglais 10",
+   "numero_source": 14,
+   "ordre": 13
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Musique et Musicologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Musique 12, Franç 10, Anglais 10",
+   "numero_source": 15,
+   "ordre": 14
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Maths- Informatiques",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C12,D14,E11 ; Physiques C10,D14,E10",
+   "numero_source": 16,
+   "ordre": 15
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Physique- Chimie (PC)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C11,D12,E11 ; Physiques C11,D12,E10",
+   "numero_source": 17,
+   "ordre": 16
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Maths- Physique- Chimie- Technologie(MPCT)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C12,D14,E12 ; Physiques C12,D14,E12",
+   "numero_source": 18,
+   "ordre": 17
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Maths- Physique- Technologie (MPT)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C12,D14,E12 ; Physiques C12,D11,E10 ; Anglais C10,D11,E10",
+   "numero_source": 19,
+   "ordre": 18
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Chimie-Biologie- Géologie (CBG)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C11,D12,E11 ; Physiques C/D12, Svt C/D12",
+   "numero_source": 20,
+   "ordre": 19
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Sciences de la Terre et des Ressources Minières (STRM)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C11,D12,E11 ; Physiques C/D12, Svt C/D12",
+   "numero_source": 21,
+   "ordre": 20
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Biosciences",
+   "bac": "-",
+   "age": "-",
+   "criteres": "-",
+   "numero_source": 22,
+   "ordre": 21
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Criminologie",
+   "bac": "A, B, C, D, G1",
+   "age": "23 ans",
+   "criteres": "Philo 12, Franç 10, Hist. Géo 10",
+   "numero_source": 23,
+   "ordre": 22
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Sciences Économiques",
+   "bac": "A1, B, C, D, G2",
+   "age": "23 ans",
+   "criteres": "Maths A1/B14,C12,D12,G2 15 ; Franc 11, Anglais 11",
+   "numero_source": 24,
+   "ordre": 23
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Médecine",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 11, Phys 11, Svt 11",
+   "numero_source": 28,
+   "ordre": 24
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Odontostomatologie",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 11, Phys 11, Svt 12",
+   "numero_source": 28,
+   "ordre": 25
+  },
+  {
+   "universite_code": "UFHB",
+   "nom": "Pharmacie",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 11, Phys 11, Svt 13",
+   "numero_source": 28,
+   "ordre": 26
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Allemand",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "All 12, Franç 10, Anglais 09",
+   "numero_source": 1,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Anglais",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Anglais 12, Franç 10, LV2 09",
+   "numero_source": 3,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Espagnol",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Esp 12, Franç 10, Anglais 09",
+   "numero_source": 4,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Lettres modernes",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 12, Philo 09, LV2 09",
+   "numero_source": 5,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Sciences du Langage",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 12, Philo 10, Maths 09 (D)",
+   "numero_source": 6,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Géographie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Franç 10, Philo 10, Maths 09 (D)",
+   "numero_source": 7,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Histoire",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Philo 10, Franç 10",
+   "numero_source": 8,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Philosophie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 12, Franç 10, Hist. Géo 10",
+   "numero_source": 9,
+   "ordre": 7
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Sociologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 10, Hist. Géo 10",
+   "numero_source": 11,
+   "ordre": 8
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Biosciences",
+   "bac": "-",
+   "age": "-",
+   "criteres": "-",
+   "numero_source": 22,
+   "ordre": 9
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Sciences Économiques",
+   "bac": "A1, B, C, D, G2",
+   "age": "23 ans",
+   "criteres": "Maths A1/B14,C12,D12,G2 15 ; Franc 11, Anglais 11",
+   "numero_source": 24,
+   "ordre": 10
+  },
+  {
+   "universite_code": "UAO",
+   "nom": "Médecine",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 11, Phys 11, Svt 11",
+   "numero_source": 28,
+   "ordre": 11
+  },
+  {
+   "universite_code": "UNA",
+   "nom": "Sciences de la nature",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Svt 11, Angl 10, Math 12, Phys 11",
+   "numero_source": 25,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UNA",
+   "nom": "Sciences Fondamentales Appliquées",
+   "bac": "C, D, E",
+   "age": "22 ans",
+   "criteres": "Math C,E12,D14 ; Phys 12, Franc 10, Lv1 10",
+   "numero_source": 26,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UNA",
+   "nom": "Écologie et Environnement",
+   "bac": "C, D",
+   "age": "23 ans",
+   "criteres": "Math 12, Phys 12, Svt 12, Lv1 12",
+   "numero_source": 27,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Géographie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Franç 10, Philo 10, Maths 09 (D)",
+   "numero_source": 7,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Histoire",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Philo 10, Franç 10",
+   "numero_source": 8,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Sociologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 10, Hist. Géo 10",
+   "numero_source": 11,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Sciences Économiques",
+   "bac": "A1, B, C, D, G2",
+   "age": "23 ans",
+   "criteres": "Maths A1/B14,C12,D12,G2 15 ; Franc 11, Anglais 11",
+   "numero_source": 24,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Physique Chimie",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "C : Math 12, Phys 12, Angl 10, Franç 10 ; D : Math 14, Phys 14 ; E : Math 12, Phys 12, Angl 12",
+   "numero_source": 41,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UJLOG",
+   "nom": "Ingénierie Agronomique Forestière et Environnementale",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 12, Phys 12, Angl 10, Svt 12, Franç 11",
+   "numero_source": 42,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Anglais",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Anglais 12, Franç 10, LV2 09",
+   "numero_source": 3,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Lettres modernes",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Franç 12, Philo 09, LV2 09",
+   "numero_source": 5,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Géographie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Hist. Géo 12, Franç 10, Philo 10, Maths 09 (D)",
+   "numero_source": 7,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Sociologie",
+   "bac": "Toutes séries",
+   "age": "23 ans",
+   "criteres": "Philo 10, Franç 10, Hist. Géo 10",
+   "numero_source": 11,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Maths- Informatiques",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C12,D14,E11 ; Physiques C10,D14,E10",
+   "numero_source": 16,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Sciences Économiques",
+   "bac": "A1, B, C, D, G2",
+   "age": "23 ans",
+   "criteres": "Maths A1/B14,C12,D12,G2 15 ; Franc 11, Anglais 11",
+   "numero_source": 24,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Biologie Animale",
+   "bac": "C, D",
+   "age": "23 ans",
+   "criteres": "Math 11, Phys 11, Svt 12, Franc 10, Angl 10",
+   "numero_source": 30,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Biologie Végétale",
+   "bac": "C, D",
+   "age": "23 ans",
+   "criteres": "Math 11, Phys 11, Svt 12, Franc 10, Angl 10",
+   "numero_source": 30,
+   "ordre": 7
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Économie et Gestion Agropastorale",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Franc 10, Angl 10, Math 11, Phys 12, Svt 11",
+   "numero_source": 31,
+   "ordre": 8
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Zootechnie",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Franc 10, Angl 10, Math 11, Phys 12, Svt 11",
+   "numero_source": 31,
+   "ordre": 9
+  },
+  {
+   "universite_code": "UPGC",
+   "nom": "Physique Chimie",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "C : Math 12, Phys 12, Angl 10, Franç 10 ; D : Math 14, Phys 14 ; E : Math 12, Phys 12, Angl 12",
+   "numero_source": 41,
+   "ordre": 10
+  },
+  {
+   "universite_code": "USP",
+   "nom": "Sciences de la MER (SDM)",
+   "bac": "C, D, E, B, F1, F4, F7",
+   "age": "22 ans",
+   "criteres": "C/D/E : Phys-Chim 12, SVT 12, Math 12, Franç 11, Angl 10, Hist-Géo 12 ; B : Économie 12 ; F1/F4/F7 : Physique-Chimie 12",
+   "numero_source": 32,
+   "ordre": 0
+  },
+  {
+   "universite_code": "USP",
+   "nom": "Agriculture, Ressources Halieutiques et Agro-Industries (ARHAI)",
+   "bac": "F7, C, D",
+   "age": "22 ans",
+   "criteres": "F7 : Phys 12, Math 12, Chimie 12, Franç 12, Angl 12 ; C/D : Phys 12, Math 12, SVT 12, Franç 12, Angl 12",
+   "numero_source": 33,
+   "ordre": 1
+  },
+  {
+   "universite_code": "USP",
+   "nom": "UFR Logistique, Tourisme, Hôtellerie, Restauration (LTHR)",
+   "bac": "A, C, E, D, G, H",
+   "age": "22 ans",
+   "criteres": "A : Franc 10, Hist-Géo 10, Angl 12, Math 10 ; C/E/D/G/H : Franc 10, Hist-Géo 10, Angl 10, Math 10",
+   "numero_source": 34,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Métrologie et Assurance Qualité (MAQ)",
+   "bac": "A1, C, D, E, F1, F2, F3",
+   "age": "21 ans",
+   "criteres": "Maths 12, Physique 12, Français/SVT 11",
+   "numero_source": 36,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Génie Écologique Et Aménagement du Territoire (GEAT)",
+   "bac": "A1, C, D, E, F1, F2, F3",
+   "age": "21 ans",
+   "criteres": "Maths 12, Physique 12, Français/SVT 11",
+   "numero_source": 36,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Management des Organisations et des Projets de Durabilité (MOPD)",
+   "bac": "A1, A2, B, C, D, E, F, G",
+   "age": "21 ans",
+   "criteres": "Maths/Phys 11, Français 12, Hist. Géo 12, Philo 12",
+   "numero_source": 36,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Architecture d'Intérieur",
+   "bac": "BAC toutes séries",
+   "age": "23 ans",
+   "criteres": "H/A/BTA : Fran 12, Spécialité 12, Ang 12, Philo 12 ; Autres séries : Fran 12, HG 12, Ang 12, Math 12",
+   "numero_source": 37,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Arts, Design et multimédia",
+   "bac": "H, A, BTA, Autres séries",
+   "age": "21 ans",
+   "criteres": "H/A/BTA : Fran 12, Spécialité 12, Ang 12, Philo 12 ; Autres séries : Fran 12, HG 12, Ang 12, Math 12",
+   "numero_source": 37,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Orthophonie : Discipline Paramédicale",
+   "bac": "A1, A2, C, D, E",
+   "age": "23 ans",
+   "criteres": "-",
+   "numero_source": 38,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UBOND",
+   "nom": "Politique de Sécurité et de Géostratégie",
+   "bac": "BAC toutes séries",
+   "age": "23 ans",
+   "criteres": "Franc 10, Angl 10, Philo 10, Hist. Géo 10",
+   "numero_source": 39,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Maths- Informatiques",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C12,D14,E11 ; Physiques C10,D14,E10",
+   "numero_source": 16,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Physique- Chimie (PC)",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "Maths C11,D12,E11 ; Physiques C11,D12,E10",
+   "numero_source": 17,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Géologie et Matériaux",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "C/D : Math 12, Phys 12, Angl 10, Svt 12, Franç 11",
+   "numero_source": 40,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Mines et Réservoirs",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "C/D : Math 12, Phys 12, Angl 10, Svt 12, Franç 11",
+   "numero_source": 40,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Géophysique",
+   "bac": "C, D, E",
+   "age": "23 ans",
+   "criteres": "C/D : Math 12, Phys 12, Angl 10, Svt 12, Franç 11",
+   "numero_source": 40,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Ingénierie Agronomique Forestière et Environnementale",
+   "bac": "C, D",
+   "age": "22 ans",
+   "criteres": "Math 12, Phys 12, Angl 10, Svt 12, Franç 11",
+   "numero_source": 42,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UMAN",
+   "nom": "Classes Préparatoires aux Grandes Écoles (CPGE)",
+   "bac": "C, D, E",
+   "age": "22 ans",
+   "criteres": "C/D : Math 12, Phys 12, Angl 12, Franç 10 ; E : Math 14, Phys 14, Angl 12",
+   "numero_source": 43,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "Bases de Données (BD)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "23 ans",
+   "criteres": "C/E : Math 11, Phys 10 ; D : Math 12, Phys 11 ; F1/F2/F3 : Math 11, Phys 11, Angl 10, Franç 10",
+   "numero_source": 44,
+   "ordre": 0
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "Développement d'Applications et E-Services (DAS)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "23 ans",
+   "criteres": "C/E : Math 11, Phys 10 ; D : Math 12, Phys 11 ; F1/F2/F3 : Math 11, Phys 11, Angl 10, Franç 10",
+   "numero_source": 45,
+   "ordre": 1
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "Sciences et Technologies Géospatiales (STG)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "23 ans",
+   "criteres": "C/E : Math 11, Phys 11 ; D : Math 12, Phys 12 ; F1/F2/F3 : Math 11, Phys 11, Angl 10, Franç 10",
+   "numero_source": 46,
+   "ordre": 2
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "Communication Digitale (COM)",
+   "bac": "A1, A2, C, D, E, G1",
+   "age": "23 ans",
+   "criteres": "A1/A2/G1 : Franç 12, Angl 12 ; C/D/E/Autres : Math 10-11, Angl 10-11, Franç 10-11",
+   "numero_source": 47,
+   "ordre": 3
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "E-Administration et Transformation Digitale (ATD)",
+   "bac": "A1, A2, B, C, D, E, G1, G2",
+   "age": "23 ans",
+   "criteres": "Franç 12, Angl 12, Math 10, Hist-Géo 11",
+   "numero_source": 48,
+   "ordre": 4
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "E-Commerce et Marketing Digital (CMD)",
+   "bac": "A1, A2, B, C, D, E, G2",
+   "age": "23 ans",
+   "criteres": "A1/A2/G2 : Franç 12, Angl 12 ; C/D/E/Autres : Math 10-11, Angl 10-11, Franç 10-11",
+   "numero_source": 49,
+   "ordre": 5
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "MultiMedia et Arts Numériques (MMX)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "23 ans",
+   "criteres": "C/E/F1/F2/F3 : Math 11, Phys 11 ; D : Math 12, Phys 11 ; Angl 10, Franç 10",
+   "numero_source": 50,
+   "ordre": 6
+  },
+  {
+   "universite_code": "UVCI",
+   "nom": "Réseaux et Sécurité Informatique (RSI)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "23 ans",
+   "criteres": "C/E : Math 11, Phys 10 ; D : Math 12, Phys 11 ; F1/F2/F3 : Math 11, Phys 11, Angl 10, Franç 10",
+   "numero_source": 51,
+   "ordre": 7
+  }
+ ],
+ "debouches_filieres": [
+  {
+   "nom": "Allemand",
+   "debouches": "Enseignement, recherche, traduction et interprétariat, métiers de l'information, administration publique, agences de voyage et tourisme, emplois autonomes."
+  },
+  {
+   "nom": "Portugais",
+   "debouches": "Enseignement, recherche, traduction et interprétariat, métiers de l'information, administration publique, agences de voyage et tourisme, emplois autonomes."
+  },
+  {
+   "nom": "Anglais",
+   "debouches": "Enseignement, recherche, administration territoriale (bibliothèque, maison de la culture), métiers des langues (traduction, interprétariat), attaché commercial, communication et relations publiques."
+  },
+  {
+   "nom": "Espagnol",
+   "debouches": "Enseignement, recherche, traduction et rédaction, interprétariat, assistanat en communication, information, etc."
+  },
+  {
+   "nom": "Lettres modernes",
+   "debouches": "Enseignement, recherche, culture, relations publiques, édition, communication."
+  },
+  {
+   "nom": "Sciences du Langage",
+   "debouches": "Enseignement, recherche, information (presse écrite, audiovisuelle, relations publiques), communication d'entreprise, direction de communication, conception et réalisation de projets IEC/CCC, expertise en évaluation de projets de développement."
+  },
+  {
+   "nom": "Géographie",
+   "debouches": "Enseignement, recherche, cartographe, climatologue, démographe, météorologue, consultant en aménagement du territoire, responsable de projets, télédétection."
+  },
+  {
+   "nom": "Histoire",
+   "debouches": "Enseignement, recherche, agent du secteur privé et/ou public, métiers du livre (bibliothèques, centres de documentation, archives), édition, secteur culturel (musées, tourisme, patrimoine)."
+  },
+  {
+   "nom": "Philosophie",
+   "debouches": "Enseignement, recherche, administration publique et/ou privée, secteur tertiaire et communication."
+  },
+  {
+   "nom": "Psychologie",
+   "debouches": "Cabinets de psychologie, médias, entreprises, psychologue hospitalier, psychologue scolaire (formation complémentaire), chargé de recrutement, consultance en administration publique (éducateur spécialisé)."
+  },
+  {
+   "nom": "Sociologie",
+   "debouches": "Enseignement, recherche, institutions publiques et/ou privées de recherche, organismes nationaux ou internationaux de consultance ou d'intervention."
+  },
+  {
+   "nom": "Anthropologie",
+   "debouches": "Ministères (Éducation, Immigration, Culture, relations internationales), organismes de développement, médiateur culturel, projets de développement."
+  },
+  {
+   "nom": "Arts Plastiques",
+   "debouches": "Enseignement, recherche, peinture, sculpture, photographie, muséologie."
+  },
+  {
+   "nom": "Arts du Spectacle",
+   "debouches": "Enseignement, recherche, communication, documentation, animation socioculturelle, direction des industries artistiques et du spectacle, critique d'arts, journalisme culturel."
+  },
+  {
+   "nom": "Musique et Musicologie",
+   "debouches": "Enseignement, recherche, écriture et composition, industries musicales, gestion et animation culturelle."
+  },
+  {
+   "nom": "Maths- Informatiques",
+   "debouches": "Assurances, audit, banque, finance, gestion, biotechnologie, enseignement, télécommunications, technicien en statistique, administrateur de bases de données, programmeur, chargé d'études statistiques, chef de projet, statisticien, webmaster, ingénieur calcul scientifique."
+  },
+  {
+   "nom": "Physique- Chimie (PC)",
+   "debouches": "Enseignement, recherche, administration publique et/ou privée (cosmétologie, industrie pharmaceutique, chimique)."
+  },
+  {
+   "nom": "Maths- Physique- Chimie- Technologie(MPCT)",
+   "debouches": "Enseignement, recherche, administration publique et/ou privée, responsable en Mathématiques, Physique, Chimie et Technologie informatique ou électronique."
+  },
+  {
+   "nom": "Maths- Physique- Technologie (MPT)",
+   "debouches": "Enseignement, recherche, administration publique et/ou privée, responsable en Mathématiques, Physique et Technologie informatique ou électronique."
+  },
+  {
+   "nom": "Chimie-Biologie- Géologie (CBG)",
+   "debouches": "Industrie pharmaceutique et biotechnologies (santé humaine, thérapie cellulaire et génique), industrie cosmétique, agroalimentaire, protection de l'environnement (eau, sols, espèces), recherche industrielle, assurance qualité en centres de recherche."
+  },
+  {
+   "nom": "Sciences de la Terre et des Ressources Minières (STRM)",
+   "debouches": "Métiers de la géologie, des mines et ressources minières, recherche et enseignement."
+  },
+  {
+   "nom": "Criminologie",
+   "debouches": "Directeur ou agent de prison, personnel des services de sécurité (police, gendarmerie), toxicologue, victimologue, formateur ou gestionnaire d'établissements pénitentiaires, éducateur spécialisé, administration générale, médiation pénale."
+  },
+  {
+   "nom": "Sciences Économiques",
+   "debouches": "Enseignement, recherche, administration publique et/ou privée (PME, PMI), organismes internationaux."
+  },
+  {
+   "nom": "Sciences de la nature",
+   "debouches": "Santé, agriculture, production animale, botanique et phytothérapie, industries pastorales, protection des végétaux, gestion des exploitations agropastorales, enseignement, recherche, naturothérapeute, administration publique ou privée."
+  },
+  {
+   "nom": "Sciences Fondamentales Appliquées",
+   "debouches": "Organisation et gestion des entreprises, administration publique et/ou privée, domaines informatiques, interfaces de communication homme-machine, cryptographie, automobile, topographie, acoustique, astronomie, électronique."
+  },
+  {
+   "nom": "Écologie et Environnement",
+   "debouches": "Gestion des déchets, assainissement, hydraulique, ressources en eau, instituts de recherche, collectivités locales et territoriales, sociétés agro-industrielles, administration publique ou privée, aquaculture, développement durable."
+  },
+  {
+   "nom": "Médecine",
+   "debouches": "Enseignement, recherche, médecin, biochimiste, biologiste..."
+  },
+  {
+   "nom": "Odontostomatologie",
+   "debouches": "Enseignement, recherche, chirurgien-dentiste."
+  },
+  {
+   "nom": "Pharmacie",
+   "debouches": "Enseignement, recherche, pharmacien, industries pharmaceutique et cosmétique."
+  },
+  {
+   "nom": "Agroforesterie",
+   "debouches": "Domaine minier, géomatériaux, génie civil et géotechnique, entreprises d'eau potable (SODECI), réseaux d'assainissement, ouvrages hydrauliques, laboratoires nationaux et régionaux, gestion des déchets, biodiversité, projets de développement durable, foresterie, gestion d'aires protégées."
+  },
+  {
+   "nom": "Environnement",
+   "debouches": "Domaine minier, géomatériaux, génie civil et géotechnique, entreprises d'eau potable (SODECI), réseaux d'assainissement, ouvrages hydrauliques, laboratoires nationaux et régionaux, gestion des déchets, biodiversité, projets de développement durable, foresterie, gestion d'aires protégées."
+  },
+  {
+   "nom": "Biologie Animale",
+   "debouches": "Enseignement, recherche, entreprises agropastorales, exploitation agropastorale, production animale, consultant ou expert dans le domaine agropastoral."
+  },
+  {
+   "nom": "Biologie Végétale",
+   "debouches": "Enseignement, recherche, exploitation agricole, agent de développement, recherche ou laboratoire, gestionnaire d'entreprises agricoles, biotechnicien, centres nationaux ou régionaux de recherche, vente de produits phytosanitaires ou issus de la biotechnologie."
+  },
+  {
+   "nom": "Économie et Gestion Agropastorale",
+   "debouches": "ANADER, collectivités locales et/ou territoriales, coopératives agricoles, enseignement, recherche."
+  },
+  {
+   "nom": "Zootechnie",
+   "debouches": "Filières liées à la production animale et à l'élevage, transformation et distribution du bétail, conduite d'élevages, offre de services aux éleveurs, CNRA et ANADER."
+  },
+  {
+   "nom": "Sciences de la MER (SDM)",
+   "debouches": "Ingénieur écologue, conseiller, ingénieur océanographe, technicien en environnement, hydrobiologiste, consultant en environnement, etc."
+  },
+  {
+   "nom": "Agriculture, Ressources Halieutiques et Agro-Industries (ARHAI)",
+   "debouches": "Ingénieur nutritionniste, ingénieur recherche-développement, responsable de mariculture, horticulteur, etc."
+  },
+  {
+   "nom": "UFR Logistique, Tourisme, Hôtellerie, Restauration (LTHR)",
+   "debouches": "Agent commercial en transport ou consignataire, agent de manutention, agent aéroportuaire, déclarant en douane, gestionnaire de stock, majordome, etc."
+  },
+  {
+   "nom": "Urbanisme",
+   "debouches": "Agent de conception, maître d'ouvrage ou d'études techniques, agence d'architecture, conservateur de monuments, carrière d'architecture, chef de projet ou d'études, constructeur de maisons ou d'immeubles."
+  },
+  {
+   "nom": "Architecture",
+   "debouches": "Agent de conception, maître d'ouvrage ou d'études techniques, agence d'architecture, conservateur de monuments, carrière d'architecture, chef de projet ou d'études, constructeur de maisons ou d'immeubles."
+  },
+  {
+   "nom": "Métrologie et Assurance Qualité (MAQ)",
+   "debouches": "Ingénieur en métrologie, aéronautique, automobile, laboratoire de métrologie et essais, gestion des déchets, responsable HSE, responsable en gestion des risques naturels et aménagement."
+  },
+  {
+   "nom": "Génie Écologique Et Aménagement du Territoire (GEAT)",
+   "debouches": "Planification du développement durable des territoires, urbanisme et développement d'habitat, transport urbain et mobilité, énergie renouvelable, gestion de l'eau et des déchets, ingénieur territorial écologique, directeur de projets."
+  },
+  {
+   "nom": "Management des Organisations et des Projets de Durabilité (MOPD)",
+   "debouches": "Consultant en durabilité, gestionnaire de projet environnemental, responsable d'approvisionnement durable, conseiller en certification et labélisation, gestionnaire de programme de compensation carbone, analyste en évaluation."
+  },
+  {
+   "nom": "Architecture d'Intérieur",
+   "debouches": "Architecture du design, conception et réalisation de l'aménagement des espaces intérieurs, chef de projet, concepteur d'architecture d'intérieur, directeur artistique, concepteur lumière éclairagiste."
+  },
+  {
+   "nom": "Arts, Design et multimédia",
+   "debouches": "Infographe, chef de projet jeux vidéo, designer graphique, illustrateur 2D/3D, UI designer, photographe, styliste-modéliste, designer plasticien."
+  },
+  {
+   "nom": "Orthophonie : Discipline Paramédicale",
+   "debouches": "Cabinets privés, institutions publiques ou privées de rééducation spécialisée, services d'ORL, de pédiatrie, de néonatalogie, de neurologie."
+  },
+  {
+   "nom": "Politique de Sécurité et de Géostratégie",
+   "debouches": "Organismes de développement, opérations de maintien de la paix, ONG, sécurité internationale."
+  },
+  {
+   "nom": "Géologie et Matériaux",
+   "debouches": "Métiers de géologue (production, pétrolier, exploitant minier, chantier, géotechnicien), chef d'équipe mines, minérallurgiste, hydraulicien, enseignement, recherche."
+  },
+  {
+   "nom": "Mines et Réservoirs",
+   "debouches": "Travaux de génie civil (métro, ouvrages hydroélectriques, routes, tunnels), exploitation minière, métiers de géologue, hydraulicien, consultant, enseignement, recherche."
+  },
+  {
+   "nom": "Géophysique",
+   "debouches": "Métiers de géophysique (superviseur technique, directeur d'équipe minière ou pétrolière), métiers opérationnels ou de contrôle, hydrocarbures."
+  },
+  {
+   "nom": "Mathématique et Informatique",
+   "debouches": "Administration publique ou privée, enseignement, recherche, domaines informatiques et financiers."
+  },
+  {
+   "nom": "Physique Chimie",
+   "debouches": "Santé (secteur pharmaceutique, conception de molécules), bâtiment (matériaux haute performance), enseignement, recherche, énergie, agroalimentaire, sport, biotechnologie, électronique."
+  },
+  {
+   "nom": "Ingénierie Agronomique Forestière et Environnementale",
+   "debouches": "Domaine agro-forestier et environnemental, gestion des ressources naturelles, enseignement, recherche."
+  },
+  {
+   "nom": "Bases de Données (BD)",
+   "debouches": "Administrateur de base de données, architecte Cloud computing, business intelligence, sécurité des bases de données, entrepreneur numérique."
+  },
+  {
+   "nom": "Développement d'Applications et E-Services (DAS)",
+   "debouches": "Intégrateur de solutions web, architecte application mobile et web, développeur d'applications."
+  },
+  {
+   "nom": "Sciences et Technologies Géospatiales (STG)",
+   "debouches": "Technicien en système d'information géographique (SIG), technicien géomaticien, gestionnaire SIG, responsable géodésie et satellites, technicien SIG et télédétection."
+  },
+  {
+   "nom": "Communication Digitale (COM)",
+   "debouches": "Chargé de communication, chargé de publicité en ligne, gestionnaire de médias sociaux, rédacteur web, responsable e-réputation."
+  },
+  {
+   "nom": "E-Administration et Transformation Digitale (ATD)",
+   "debouches": "Expert en innovation des services publics, responsable portail numérique, chargé de prospective et veille technologique, consultant en maturité numérique, expert en dématérialisation des services administratifs."
+  },
+  {
+   "nom": "E-Commerce et Marketing Digital (CMD)",
+   "debouches": "Consultant web analytique, acheteur d'espace publicitaire web, trafic manager, webmarketeur."
+  },
+  {
+   "nom": "MultiMedia et Arts Numériques (MMX)",
+   "debouches": "Directeur artistique, designer multimédia, infographe, chef de projet multimédia."
+  },
+  {
+   "nom": "Réseaux et Sécurité Informatique (RSI)",
+   "debouches": "Administrateur réseaux et sécurité informatique, gestionnaire de systèmes d'information."
+  },
+  {
+   "nom": "Biosciences",
+   "debouches": "Recherche fondamentale et appliquée (biologie, biotechnologies), enseignement, laboratoires d'analyses biomédicales, industries pharmaceutiques et agroalimentaires, organismes de santé publique, poursuite en master/doctorat vers la biotechnologie, la biochimie ou la microbiologie."
+  },
+  {
+   "nom": "Classes Préparatoires aux Grandes Écoles (CPGE)",
+   "debouches": "Voie de préparation intensive (2 ans) aux concours d'entrée des grandes écoles d'ingénieurs, de commerce et des écoles normales supérieures ; débouché principal : poursuite d'études en école d'ingénieurs, école de commerce ou école normale supérieure via concours, ou réorientation vers une licence universitaire avec équivalences."
+  }
+ ],
+ "grandes_ecoles": [
+  {
+   "id": "escae",
+   "nom": "ESCAE — École Sup. de Commerce et d'Administration des Entreprises",
+   "tutelle": "INP-HB",
+   "ordre": 0
+  },
+  {
+   "id": "esi",
+   "nom": "ESI — École Supérieure d'Industrie",
+   "tutelle": "INP-HB",
+   "ordre": 1
+  },
+  {
+   "id": "estp",
+   "nom": "ESTP — École Supérieure des Travaux Publics",
+   "tutelle": "INP-HB",
+   "ordre": 2
+  },
+  {
+   "id": "esmg",
+   "nom": "ESMG — École Supérieure des Mines et de Géologie",
+   "tutelle": "INP-HB",
+   "ordre": 3
+  },
+  {
+   "id": "escpe",
+   "nom": "ESCPE — École Supérieure de Chimie, Pétrole et de l'Énergie",
+   "tutelle": "INP-HB",
+   "ordre": 4
+  },
+  {
+   "id": "esa",
+   "nom": "ESA — École Supérieure d'Agronomie",
+   "tutelle": "INP-HB",
+   "ordre": 5
+  },
+  {
+   "id": "cpge-inphb",
+   "nom": "EPGE — École Préparatoire aux Grandes Écoles (ex-CPGE)",
+   "tutelle": "INP-HB",
+   "ordre": 7
+  },
+  {
+   "id": "esatic",
+   "nom": "ESATIC — École Supérieure Africaine des TIC",
+   "tutelle": "Ministère de tutelle des TIC",
+   "ordre": 8
+  },
+  {
+   "id": "istc-polytechnique",
+   "nom": "ISTC Polytechnique — Institut des Sciences et Techniques de la Communication",
+   "tutelle": "Ministère de la Communication et de la Francophonie",
+   "ordre": 9
+  },
+  {
+   "id": "esas",
+   "nom": "ESAS — École Supérieure de l'Aéronautique et du Spatial",
+   "tutelle": "INP-HB",
+   "ordre": 6
+  }
+ ],
+ "grande_ecole_filieres": [
+  {
+   "grande_ecole_id": "escae",
+   "nom": "Gestion et Administration des Entreprises (GAE)",
+   "bac": "A1, A2, B, C, D",
+   "age": "24 ans max",
+   "debouches": "Entreprises de manufacturation, d'assurances, commerces ; promoteur des ventes, chef d'équipe commerciale, etc.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "escae",
+   "nom": "Finance, Comptabilité et Assurance",
+   "bac": "A1, A2, B, C, D, G2, BTCOMPTA",
+   "age": "24 ans max",
+   "debouches": "Prestataires de services comptables, établissements financiers, administration publique, organismes nationaux et internationaux ; comptable, assistant de gestion.",
+   "ordre": 1
+  },
+  {
+   "grande_ecole_id": "esi",
+   "nom": "Sciences et Technologies de l'Information et de la Communication",
+   "bac": "C, D, F2, BTSTIC",
+   "age": "24 ans max",
+   "debouches": "Secteurs variés : transport, automobile, multimédia, médical ; responsable de maintenance informatique ou technique.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "esi",
+   "nom": "Sciences et Technologies du Génie Industriel (STGI)",
+   "bac": "C, D, E, F1, F3, BTSTGI",
+   "age": "24 ans max",
+   "debouches": "Bureaux d'études, de production ; organisation de la production.",
+   "ordre": 1
+  },
+  {
+   "grande_ecole_id": "esi",
+   "nom": "Sciences et Technologies du Génie des Procédés (STGP)",
+   "bac": "D, F7, BTSTGP",
+   "age": "24 ans max",
+   "debouches": "Chef de produit, études, recherche et développement en industrie, assistant technique.",
+   "ordre": 2
+  },
+  {
+   "grande_ecole_id": "estp",
+   "nom": "Génie Civil (GC)",
+   "bac": "C, D, E, F4, BTGC",
+   "age": "24 ans max",
+   "debouches": "Agents d'entreprises du bâtiment, structures chargées d'infrastructures civiles, cabinets d'urbanistes.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "esmg",
+   "nom": "Mines et Géologie (MP)",
+   "bac": "C, D, E, BTMP",
+   "age": "24 ans max",
+   "debouches": "Technicien d'exploitation minière, laboratoires d'analyse géochimique et pétrographique, cabinets liés à l'environnement.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "escpe",
+   "nom": "Chimie, Pétrole et Maintenance des Équipements (PME)",
+   "bac": "C, D, E, BTMP",
+   "age": "24 ans max",
+   "debouches": "Entreprises de fabrication, plateformes pétrolières et énergétiques.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "esa",
+   "nom": "Techniciens Supérieurs en Agronomie (TSA)",
+   "bac": "C, D",
+   "age": "24 ans max",
+   "debouches": "Instituts de recherche agricole, bureaux d'études, entreprises agroalimentaires, exploitations agricoles.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "cpge-inphb",
+   "nom": "Biologie, Chimie, Physique et Sciences de la Terre (BCPST)",
+   "bac": "C, D",
+   "age": "22 ans max",
+   "debouches": "Concours d'entrée dans les grandes écoles d'ingénieurs et écoles vétérinaires.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "cpge-inphb",
+   "nom": "Économique et Commerciale option Scientifique (ECS)",
+   "bac": "A1, B, C, D",
+   "age": "22 ans max",
+   "debouches": "Concours d'entrée dans les grandes écoles de commerce et de management.",
+   "ordre": 1
+  },
+  {
+   "grande_ecole_id": "cpge-inphb",
+   "nom": "Physique, Chimie et Sciences Industrielles (PCSI)",
+   "bac": "C, D, E",
+   "age": "22 ans max",
+   "debouches": "Concours d'entrée dans les grandes écoles d'ingénieurs.",
+   "ordre": 2
+  },
+  {
+   "grande_ecole_id": "cpge-inphb",
+   "nom": "Mathématiques, Physique et Sciences Industrielles (MPSI)",
+   "bac": "C, E",
+   "age": "22 ans max",
+   "debouches": "Concours d'entrée dans les grandes écoles d'ingénieurs.",
+   "ordre": 3
+  },
+  {
+   "grande_ecole_id": "esatic",
+   "nom": "Développement d'applications et systèmes d'information (DASI)",
+   "bac": "C, D, E",
+   "age": "22 ans max",
+   "debouches": "Développeur d'applications (web, mobile), testeur et intégrateur de solutions, administrateur de bases de données.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "esatic",
+   "nom": "Réseaux et télécommunications (RTEL)",
+   "bac": "C, D, E",
+   "age": "22 ans max",
+   "debouches": "Technicien en réseaux et systèmes de télécommunications, architecte sécurité réseaux.",
+   "ordre": 1
+  },
+  {
+   "grande_ecole_id": "esatic",
+   "nom": "Technologies du web et images numériques (TWIN)",
+   "bac": "C, D, E",
+   "age": "22 ans max",
+   "debouches": "Développeur d'applications mobiles, solutions web et multimédia, webdesigner, développeur multimédia.",
+   "ordre": 2
+  },
+  {
+   "grande_ecole_id": "istc-polytechnique",
+   "nom": "École des Arts et Images Numériques (EAIN)",
+   "bac": "A, B, C, D",
+   "age": "Licence Pro (Bac) / Master Pro (Bac+3)",
+   "debouches": "Maquettiste PAO, animateur 2D, designer, webdesigner, webmaster, animateur de site web ; en Master : infographie cinéma d'animation, effets spéciaux, web, jeux et applications.",
+   "ordre": 0
+  },
+  {
+   "grande_ecole_id": "istc-polytechnique",
+   "nom": "École de Journalisme (EJ)",
+   "bac": "A, B, C, D",
+   "age": "Licence Pro (Bac+3) / Master (Bac+5)",
+   "debouches": "Rédacteur, journaliste reporter TV/presse, présentateur du JT, journaliste radio, rédacteur en chef, JRI, correspondant ; en Master : rédacteur en chef, secrétaire de rédaction, directeur régional, éditorialiste.",
+   "ordre": 1
+  },
+  {
+   "grande_ecole_id": "istc-polytechnique",
+   "nom": "École de production audiovisuelle (EPA)",
+   "bac": "A, B, C, D",
+   "age": "Licence Pro (Bac) / Master Pro (Bac+3)",
+   "debouches": "Télévision/Radio : animateur de programmes, assistant réalisation, monteur, éclairagiste, script ; Master : administrateur de production, producteur TV/Radio/Web, réalisateur cinéma, scénariste, directeur.",
+   "ordre": 2
+  },
+  {
+   "grande_ecole_id": "istc-polytechnique",
+   "nom": "École de Télécommunications et Technologies de l'Audiovisuel (ETTA)",
+   "bac": "A, B, C, D, E",
+   "age": "-",
+   "debouches": "Télécoms : ingénieur d'étude, ingénieur systèmes, technicien de réseaux, développeur de logiciels ; Audiovisuel : gestionnaire de matériel technique, ingénieur du son et de l'image, technicien de maintenance.",
+   "ordre": 3
+  },
+  {
+   "grande_ecole_id": "istc-polytechnique",
+   "nom": "École Publicité Marketing (EPM)",
+   "bac": "A, B, C, D",
+   "age": "Licence Pro (Bac) / Master Pro (Bac+3)",
+   "debouches": "Chargé de communication/digital, acheteur d'espaces publicitaires, analyste médias, responsable événementiel ; Master : community manager, directeur marketing, directeur création, chef de produit web/mobile, e-commerce.",
+   "ordre": 4
+  },
+  {
+   "grande_ecole_id": "esas",
+   "nom": "Techniciens Supérieurs en Aéronautique (TSAERO)",
+   "bac": "C, D, E, F1, F2, F3",
+   "age": "24 ans max",
+   "debouches": "Aviation civile, aéroports, compagnies aériennes, météorologie ; contrôleur d'aérodrome, agent d'opérations aériennes, chargé de maintenance, observateur météo, opérateur radio, agent de bureau d'études.",
+   "ordre": 0
+  }
+ ]
+}
