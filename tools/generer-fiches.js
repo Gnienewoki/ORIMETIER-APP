@@ -16,6 +16,9 @@
 //   fiche-universite/<slug>.html, fiche-grande-ecole/<id>.html et liste-superieur.html
 //                               à partir de tools/donnees-superieur.json (copie des
 //                               tables du supérieur, voir la clé _source de ce fichier)
+//   ville/<slug>.html et liste-villes.html : établissements et formations par ville
+//                               (ville tirée du nom de l'établissement, région tirée de
+//                               public/data-regions.js)
 //   sitemap.xml                 pages du site + toutes les fiches
 //
 // Aucune base de données n'est lue : rien vers Supabase, aucun SQL.
@@ -38,11 +41,11 @@ const OGIMG = BASE + '/images/og-orimetier.jpg';
 // ---------- Chargement des données (mêmes fichiers que le site) ----------
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ['data-formations.js', 'data-concours.js']) {
+for (const f of ['data-formations.js', 'data-concours.js', 'data-regions.js']) {
   const src = fs.readFileSync(path.join(PUB, f), 'utf8').replace(/^const ([A-Z_]+)\s*=/gm, 'this.$1 =');
   vm.runInContext(src, ctx);
 }
-const { DATA, FICHES, CONDITIONS_ACCES, CONDITIONS_COMMUNES, ALIASES, CONCOURS_DATA, CC_LEVEL_LABELS } = ctx;
+const { DATA, FICHES, CONDITIONS_ACCES, CONDITIONS_COMMUNES, ALIASES, CONCOURS_DATA, CC_LEVEL_LABELS, REGIONS_CI } = ctx;
 
 // ---------- Outils ----------
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -515,8 +518,126 @@ ${CTA}
   return { urlPath, html: page({ urlPath, title: "Universités et grandes écoles publiques de Côte d'Ivoire : la liste", description: cut("Liste des universités et grandes écoles publiques de Côte d'Ivoire : filières, séries du BAC, âge maximum, moyennes demandées et débouchés pour les nouveaux bacheliers.", 158), crumbs: [['/index.html', 'Accueil'], [urlPath, 'Universités et grandes écoles']], body }) };
 }
 
+// ---------- Pages par ville ----------
+// La ville d'un établissement technique est le lieu écrit dans son nom (« LP DIVO » -> Divo).
+// Rien n'est inventé : un lieu absent de data-regions.js garde le nom écrit, sans région.
+const normV = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+const villeIdx = {};
+REGIONS_CI.forEach((r) => r.villes.forEach((v) => { villeIdx[normV(v)] = { ville: v, region: r.region }; }));
+const ALIAS_LIEU = { FERKE: 'Ferkessédougou', VRIDI: 'Port-Bouët' }; // Vridi : zone de Port-Bouët (Abidjan)
+const PREFIXES = /^(LP|LT|LTP|LPC\d?|LPI|LPM|LPMA|LPMMS|LPMME|LPMI|LPH|LPS|LTS|LPCD|LPLIA|CFPT|EIBMA|CPTPB)$/;
+function lieuxDe(nomEtab) {
+  if (/^ETABLISSEMENTS PRIVES$/i.test(nomEtab)) return [];
+  const mots = nomEtab.split(' ').filter((w) => !PREFIXES.test(w) && !/^(BAT|BOIS|MOHAMED|\d+)$/.test(w));
+  const brut = mots.join(' ');
+  return brut.split('/').map((x) => x.trim()).filter(Boolean).map((l) => {
+    const alias = ALIAS_LIEU[normV(l)];
+    const hit = villeIdx[normV(alias || l)];
+    if (hit) return hit;
+    return { ville: alias || l.charAt(0) + l.slice(1).toLowerCase(), region: null };
+  });
+}
+// Regroupement : les communes d'Abidjan vont sur la page Abidjan.
+const villes = new Map(); // nom de page -> { nom, region, etabs: Map(nomEtab -> {commune, rows}) , univ:[], ge:[] }
+function villeDe(lieu) {
+  const key = lieu.region === 'Abidjan' ? 'Abidjan' : lieu.ville;
+  if (!villes.has(key)) villes.set(key, { nom: key, region: lieu.region, etabs: new Map(), univ: [], ge: [] });
+  return villes.get(key);
+}
+for (const [filiere, diplome, et] of DATA) {
+  for (const lieu of lieuxDe(et)) {
+    const v = villeDe(lieu);
+    if (!v.etabs.has(et)) v.etabs.set(et, { commune: lieu.region === 'Abidjan' && lieu.ville !== 'Abidjan' ? lieu.ville : null, rows: [] });
+    v.etabs.get(et).rows.push({ filiere, diplome });
+  }
+}
+for (const p of univPages) {
+  const lieu = (p.u.nom.match(/\(([^)]*)\)\s*$/) || [])[1];
+  const nomV = lieu ? lieu.split('-')[0] : p.u.nom.replace(/^Université (de |d')?/i, '').replace(/^Virtuelle.*$/, '');
+  if (!nomV) continue; // UVCI : université virtuelle, sans ville
+  const hit = villeIdx[normV(nomV)] || villeIdx[normV(lieu || '')];
+  if (!hit) continue;
+  villeDe(hit).univ.push(p);
+}
+const yakro = villeIdx[normV('Yamoussoukro')];
+for (const p of gePages) if (p.g.tutelle === 'INP-HB' && yakro) villeDe(yakro).ge.push(p); // INP-HB : Yamoussoukro (cf. data-concours.js)
+const SEUIL = 3; // une page seulement si la ville a au moins 3 formations ou une université
+const villePages = [...villes.values()].filter((v) => v.univ.length || [...v.etabs.values()].reduce((n, e) => n + e.rows.length, 0) >= SEUIL)
+  .map((v) => ({ ...v, slug: slugify(v.nom) })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+const ficheSlugByFiliere = {};
+const nomFiliere = {}; // nom accentué de la fiche quand la filière porte le même nom
+for (const p of filierePages) for (const r of p.rows) {
+  ficheSlugByFiliere[r.filiere] = p.slug;
+  nomFiliere[r.filiere] = norm(r.filiere) === norm(p.f.formation) ? p.f.formation : phrase(r.filiere);
+}
+
+function pageVille(v) {
+  const urlPath = `/ville/${v.slug}.html`;
+  const nbForm = [...v.etabs.values()].reduce((n, e) => n + e.rows.length, 0);
+  const dips = [...new Set([...v.etabs.values()].flatMap((e) => e.rows.map((r) => r.diplome)))].filter((d) => /^(CAP|BT|BTS)$/.test(d));
+  const dipOrd = ['CAP', 'BT', 'BTS'].filter((d) => dips.includes(d));
+  const quoi = [dipOrd.length ? dipOrd.join(', ') : null, v.univ.length ? 'université' : null, v.ge.length ? 'grandes écoles' : null].filter(Boolean).join(', ');
+  const title = [`Formations à ${v.nom} : ${quoi}, établissements publics`, `Formations à ${v.nom} : ${quoi}`, `Formations à ${v.nom}`].find((t) => t.length <= 68 && !/: ,|: $/.test(t)) || `Formations à ${v.nom}`;
+  const description = cut(`Où se former à ${v.nom}${v.region && v.region !== v.nom ? ` (région ${v.region})` : ''} : ${v.etabs.size} établissement${v.etabs.size > 1 ? 's' : ''} public${v.etabs.size > 1 ? 's' : ''} de l'enseignement technique${v.univ.length ? ', université' : ''}${v.ge.length ? ', grandes écoles' : ''}, filières et conditions d'accès.`, 158);
+  const etabsHtml = [...v.etabs.entries()].sort((a, b) => etab(a[0]).localeCompare(etab(b[0]), 'fr')).map(([nomE, e]) => {
+    const parDip = {};
+    e.rows.forEach((r) => { (parDip[r.diplome] = parDip[r.diplome] || []).push(r.filiere); });
+    const lignes = Object.keys(parDip).sort().map((d) => `<p><b>${esc(d)} :</b> ${[...new Set(parDip[d])].map((f) => ficheSlugByFiliere[f] ? `<a href="/fiche-filiere/${ficheSlugByFiliere[f]}.html">${esc(nomFiliere[f])}</a>` : esc(phrase(f))).join(', ')}</p>`).join('');
+    return `        <div class="f-variante"><p class="f-variante-tete"><b>${esc(etab(nomE))}</b>${e.commune ? ` <span class="f-petit">(${esc(e.commune)})</span>` : ''}</p>${lignes}</div>`;
+  }).join('\n');
+  const memeRegion = v.region ? villePages.filter((x) => x !== v && x.region === v.region) : [];
+  const body = `
+    <article class="f-article">
+      <p class="f-sur-titre">${v.region && v.region !== v.nom ? 'Région ' + esc(v.region) : 'Côte d\'Ivoire'}</p>
+      <h1>Se former à ${esc(v.nom)} : établissements et formations</h1>
+      <p class="f-chapo">${v.univ.length ? `${v.univ.length > 1 ? 'Universités publiques' : 'Université publique'}, ` : ''}${v.ge.length ? 'grandes écoles, ' : ''}${v.etabs.size} établissement${v.etabs.size > 1 ? 's' : ''} public${v.etabs.size > 1 ? 's' : ''} de l'enseignement technique et de la formation professionnelle (${nbForm} formations${dipOrd.length ? ' : ' + dipOrd.join(', ') : ''}) référencés sur ORIMETIER à ${esc(v.nom)}.</p>
+${v.univ.length ? `
+      <section class="f-bloc">
+        <h2>${v.univ.length > 1 ? 'Universités publiques' : 'Université publique'}</h2>
+        <ul class="f-liens">${v.univ.map((p) => `<li><a href="/fiche-universite/${p.slug}.html">${esc(p.u.nom)}</a> <span class="f-petit">(${p.filieres.length} filières)</span></li>`).join('')}</ul>
+      </section>` : ''}${v.ge.length ? `
+      <section class="f-bloc">
+        <h2>Grandes écoles publiques (INP-HB)</h2>
+        <ul class="f-liens">${v.ge.map((p) => `<li><a href="/fiche-grande-ecole/${p.slug}.html">${esc(p.g.nom)}</a></li>`).join('')}</ul>
+      </section>` : ''}${v.etabs.size ? `
+      <section class="f-bloc">
+        <h2>Enseignement technique et formation professionnelle</h2>
+${etabsHtml}
+        <p><b>Démarche (CAP, BT, BTS) :</b> Inscription sur la plateforme ERSYS, dépôt du dossier à la direction régionale la plus proche.</p>
+      </section>` : ''}
+${CTA}${memeRegion.length ? `
+      <section class="f-bloc">
+        <h2>Autres villes de la région ${esc(v.region)}</h2>
+        <ul class="f-liens">${memeRegion.map((x) => `<li><a href="/ville/${x.slug}.html">${esc(x.nom)}</a></li>`).join('')}</ul>
+      </section>` : ''}
+      <section class="f-bloc">
+        <h2>Toutes les villes</h2>
+        <p><a href="/liste-villes.html">Voir les formations dans les autres villes de Côte d'Ivoire</a></p>
+      </section>
+    </article>`;
+  return { urlPath, html: page({ urlPath, title, description, crumbs: [['/index.html', 'Accueil'], ['/liste-villes.html', 'Formations par ville'], [urlPath, v.nom]], body }) };
+}
+function pageListeVilles() {
+  const urlPath = '/liste-villes.html';
+  const parRegion = {};
+  villePages.forEach((v) => { const r = v.region || 'Autres localités'; (parRegion[r] = parRegion[r] || []).push(v); });
+  const regions = Object.keys(parRegion).sort((a, b) => (a === 'Autres localités') - (b === 'Autres localités') || a.localeCompare(b, 'fr'));
+  const body = `
+    <article class="f-article">
+      <h1>Où se former en Côte d'Ivoire : les formations ville par ville</h1>
+      <p class="f-chapo">${villePages.length} villes : pour chacune, les établissements publics de l'enseignement technique (CAP, BT, BTS), les universités et grandes écoles publiques, avec les filières proposées.</p>
+${regions.map((r) => `
+      <section class="f-bloc">
+        <h2>${r === 'Autres localités' ? r : 'Région ' + esc(r)}</h2>
+        <ul class="f-liens">${parRegion[r].map((v) => `<li><a href="/ville/${v.slug}.html">${esc(v.nom)}</a></li>`).join('')}</ul>
+      </section>`).join('')}
+${CTA}
+    </article>`;
+  return { urlPath, html: page({ urlPath, title: "Formations par ville en Côte d'Ivoire : où se former", description: cut("Où se former en Côte d'Ivoire, ville par ville : lycées professionnels et techniques (CAP, BT, BTS), universités et grandes écoles publiques, filières proposées.", 158), crumbs: [['/index.html', 'Accueil'], [urlPath, 'Formations par ville']], body }) };
+}
+
 // ---------- Écriture ----------
-for (const dir of ['fiche-filiere', 'fiche-concours', 'fiche-universite', 'fiche-grande-ecole']) {
+for (const dir of ['fiche-filiere', 'fiche-concours', 'fiche-universite', 'fiche-grande-ecole', 'ville']) {
   const d = path.join(PUB, dir);
   if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.html')) fs.unlinkSync(path.join(d, f));
 }
@@ -525,22 +646,24 @@ for (const p of filierePages) out.push(pageFiliere(p));
 for (const p of concoursPages) out.push(pageConcours(p));
 for (const p of univPages) out.push(pageUniversite(p));
 for (const p of gePages) out.push(pageGrandeEcole(p));
-out.push(pageListeFilieres(), pageListeConcours(), pageListeSuperieur());
+for (const v of villePages) out.push(pageVille(v));
+out.push(pageListeFilieres(), pageListeConcours(), pageListeSuperieur(), pageListeVilles());
 for (const o of out) writeFile(o.urlPath.slice(1), o.html);
 
 // ---------- Sitemap ----------
 const base = [
   ['/', '1.0'], ['/simulateur.html', '0.9'], ['/technique.html', '0.8'], ['/superieur.html', '0.8'],
   ['/concours.html', '0.8'], ['/general.html', '0.8'], ['/test.html', '0.7'], ['/liens-formation.html', '0.6'],
-  ['/liste-filieres.html', '0.8'], ['/liste-concours.html', '0.8'], ['/liste-superieur.html', '0.8'],
+  ['/liste-filieres.html', '0.8'], ['/liste-concours.html', '0.8'], ['/liste-superieur.html', '0.8'], ['/liste-villes.html', '0.8'],
 ];
 const urls = base.map(([u, pr]) => [u, pr])
   .concat(filierePages.map((p) => [`/fiche-filiere/${p.slug}.html`, '0.6']))
   .concat(concoursPages.map((p) => [`/fiche-concours/${p.slug}.html`, '0.6']))
   .concat(univPages.map((p) => [`/fiche-universite/${p.slug}.html`, '0.7']))
-  .concat(gePages.map((p) => [`/fiche-grande-ecole/${p.slug}.html`, '0.7']));
+  .concat(gePages.map((p) => [`/fiche-grande-ecole/${p.slug}.html`, '0.7']))
+  .concat(villePages.map((v) => [`/ville/${v.slug}.html`, '0.7']));
 writeFile('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(([u, pr]) => `  <url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod><priority>${pr}</priority></url>`).join('\n')
   + '\n</urlset>\n');
 
-console.log(`Filières : ${filierePages.length} pages · Concours : ${concoursPages.length} pages · Universités : ${univPages.length} · Grandes écoles : ${gePages.length} · Sitemap : ${urls.length} adresses`);
+console.log(`Filières : ${filierePages.length} pages · Concours : ${concoursPages.length} pages · Universités : ${univPages.length} · Grandes écoles : ${gePages.length} · Villes : ${villePages.length} · Sitemap : ${urls.length} adresses`);
