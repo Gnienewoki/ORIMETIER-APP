@@ -42,14 +42,19 @@ const GUIDES = [
         <p>La moyenne demandée pour passer en seconde est <strong>fixée chaque année</strong> par le ministère. Une fois orienté, suis la procédure annoncée par la DOB (Direction de l'Orientation et des Bourses).</p>
         <p>Les meilleurs élèves peuvent aussi viser un <strong>lycée d'excellence</strong>, qui demande des moyennes élevées. Ils sont présentés dans la rubrique <a href="/general.html">Enseignement général</a>.</p>`],
       ['Les séries techniques au lycée', `
-        <p>Après la 3ème, tu peux aussi aller vers un lycée technique, qui prépare un BAC technique. L'enseignement technique se fait uniquement par <strong>orientation, sur étude de dossier</strong>.</p>
+        <p>Après la 3ème, tu peux aussi aller vers un lycée technique, qui prépare un BAC technique. L'enseignement technique se fait uniquement par <strong>orientation, sur étude de dossier</strong>. Il compte deux groupes de filières.</p>
+        <p><strong>Les filières tertiaires</strong></p>
         <ul>
-          <li>${F('2nde-g1-techniques-administratives-et-bureautiques', 'Seconde G1')} : techniques administratives et bureautiques</li>
-          <li>${F('2nde-g2-techniques-comptables-et-de-gestion', 'Seconde G2')} : techniques comptables et de gestion</li>
-          <li>${F('2nde-ab-filiere-economie', 'Seconde AB')} : économie</li>
-          <li>${F('2nde-f2-electronique', 'Seconde F2')} : électronique</li>
-          <li>${F('2nde-t1-tronc-commun-industriel-mecanique-electrotechnique', 'Seconde T1')} : industriel, mécanique, électrotechnique</li>
-          <li>${F('2nde-t2-genie-civil-batiment-et-travaux-publics', 'Seconde T2')} : génie civil, bâtiment et travaux publics</li>
+          <li>${F('2nde-g1-techniques-administratives-et-bureautiques', 'Seconde G1')} : techniques administratives et bureautiques, vers le BAC G1</li>
+          <li>${F('2nde-g2-techniques-comptables-et-de-gestion', 'Seconde G2')} : techniques comptables et de gestion, vers le BAC G2</li>
+          <li>${F('2nde-ab-filiere-economie', 'Seconde AB')} : économie, vers le BAC B (on ne dit pas « BAC AB »)</li>
+        </ul>
+        <p><strong>Les filières industrielles</strong> : il faut avoir le <strong>BEPC</strong> pour entrer en T1, T2 ou T3.</p>
+        <ul>
+          <li>${F('2nde-t1-tronc-commun-industriel-mecanique-electrotechnique', 'Seconde T1')} : vers le BAC E (maths et technologie), F1 (construction mécanique), F2 (électronique) ou F3 (électrotechnique)</li>
+          <li>${F('2nde-t2-genie-civil-batiment-et-travaux-publics', 'Seconde T2')} : vers le BAC F4 (génie civil)</li>
+          <li>Seconde T3 : vers le BAC F7 (biochimie)</li>
+          <li>${F('2nde-f2-electronique', 'Seconde F2')} : électronique, vers le BAC F2, dans les établissements privés seulement (elle est à part de la seconde T1)</li>
         </ul>`],
       ['Le BT dans un lycée professionnel', `
         <p>Le <strong>BT</strong> (brevet de technicien) forme à un métier : électricité, mécanique, comptabilité, hôtellerie, bâtiment et bien d'autres. On y entre de deux façons :</p>
