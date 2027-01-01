@@ -302,7 +302,7 @@ const SIGLES = {
 };
 const SIGLE_RE = new RegExp('(^|[^A-Za-zÀ-ÿ0-9-])(' + Object.keys(SIGLES).sort((a, b) => b.length - a.length).map(k => k.replace('-', '\\-')).join('|') + ')(?![A-Za-zÀ-ÿ0-9-])', 'g');
 function siglesDeplies(root) {
-  const vus = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('script,style,select,option,input,a,summary,label,.v') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const vus = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('script,style,select,option,input,a,summary,label,.v,.sans-sigle') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const L = []; while (w.nextNode()) L.push(w.currentNode);
   for (const n of L) {
     const t = n.nodeValue; let out = '', i = 0, chg = false; SIGLE_RE.lastIndex = 0; let m;
@@ -589,7 +589,7 @@ function etabHtml(P, R) {
   return `<div class="syn"><h2 class="t">Tes options par établissement</h2>
 <label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 <p class="hint">Universités publiques</p>${groupe('Université publique')}
-<p class="hint">Grandes écoles publiques</p>${groupe('Grande école publique')}${inphbHtml(R)}
+<p class="hint">Grande École (INP-HB, ESATIC, ISTC)</p>${groupe('Grande école publique')}${inphbHtml(R)}
 <p class="hint">Établissements privés recommandés${pay ? '' : ' (payant)'}</p>${prives}</div>`;
 }
 let FAMS = [], FAMS_FP = [], FAMS_SUP = [];
@@ -709,7 +709,22 @@ function ajusterResultat(r) {
   geFiltre13(r);
   for (const l of r.tableau || []) l.items = (l.items || []).map(notesLib); // noms des matières manquantes aussi dans l'impression et le PDF
   for (const l of r.tableau || []) { const s = sitesDe(l.option, l.items); if (s.length) l.sites = s; }
+  grandesEcolesNoms(r);
   return r;
+}
+// 1er janv. 2027 (sa demande) : rubrique « Grande École (INP-HB, ESATIC, ISTC) », « (INP-HB) » à côté de chaque école de l'INP-HB,
+// et « Cycle court » devant celles que son calculateur Excel INP-HB classe en cycle court (DTS : ESI, ESTP, ESMG, ESAS ; TSA : ESA ; GAE et FCA : ESCAE).
+// ESCPE : cycle pas confirmé, rien ajouté. EPGE (prépas) : cycle long, rien ajouté. À faire en dernier : les autres règles lisent encore l'ancien nom.
+const GE_RUBRIQUE = 'Grande École (INP-HB, ESATIC, ISTC)';
+const INPHB_ECOLES = ['ESCAE', 'ESI', 'ESTP', 'ESMG', 'ESCPE', 'ESA', 'ESAS', 'EPGE'], INPHB_COURT = ['ESCAE', 'ESI', 'ESTP', 'ESMG', 'ESA', 'ESAS'];
+function grandesEcolesNoms(r) {
+  const l = (r.tableau || []).find(x => x.option === 'Grandes écoles publiques'); if (!l) return;
+  l.option = GE_RUBRIQUE;
+  l.items = (l.items || []).map(x => {
+    const m = String(x).match(/^([A-Z]+)( : .*)$/);
+    if (!m || !INPHB_ECOLES.includes(m[1])) return x;
+    return (INPHB_COURT.includes(m[1]) ? 'Cycle court, ' : '') + m[1] + ' (INP-HB)' + m[2];
+  });
 }
 // 30 déc. (sa règle) : filières techniques = tertiaires G1, G2, AB (le BAC de AB s'appelle BAC B, jamais « BAC AB »)
 // et industrielles T1 (BAC E, F1, F2, F3), T2 (BAC F4), T3 (BAC F7). La seconde F2 reste au privé, à part. Plus de BAC H.
@@ -792,7 +807,7 @@ function tableauHtml(T) { // 18 déc. (sa décision) : profils 1 à 4, 15, 16 et
   return `<div class="syn"><h2 class="t">Tes options</h2>
 <label class="voir-detail"><input type="checkbox" id="modePayant"${pay ? ' checked' : ''}> Voir le détail de toutes mes options</label>
 ${pay && T.length ? '<div class="doc-actions"><button type="button" class="p" id="btnImprimer">Imprimer mes résultats</button><button type="button" id="btnPdf">Télécharger en PDF</button></div>' : ''}
-${T.length ? `<table class="tab"><thead><tr><th>Options</th><th>Conditions</th></tr></thead><tbody>${T.map(l => `<tr><td><b>${esc(l.option)}</b>${det(l)}</td><td>${esc(l.conditions)}${l.demarche ? `<p class="why" style="margin:4px 0 0">${esc(l.demarche)}</p>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="why">Aucune option ouverte avec les informations données.</p>'}</div>`;
+${T.length ? `<table class="tab"><thead><tr><th>Options</th><th>Conditions</th></tr></thead><tbody>${T.map(l => `<tr><td><b${l.option === GE_RUBRIQUE ? ' class="sans-sigle"' : ''}>${esc(l.option)}</b>${det(l)}</td><td>${esc(l.conditions)}${l.demarche ? `<p class="why" style="margin:4px 0 0">${esc(l.demarche)}</p>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="why">Aucune option ouverte avec les informations données.</p>'}</div>`;
 }
 let dernierR = null, nomEleve = '';
 // ---------- Document imprimable / PDF (25 déc., sa demande) ----------
